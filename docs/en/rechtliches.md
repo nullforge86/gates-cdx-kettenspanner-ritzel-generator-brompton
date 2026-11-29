@@ -1,11 +1,11 @@
-# Legal disclaimer & liability
+# Legal and liability
 
 [← Overview](../../README.md) · [All pages](../../README.md#documentation)
 
 ---
 
-Gates® and CDX® are registered trademarks of Gates Corporation; Brompton and Kinetics are trademarks of their respective owners. This project is an independent hobbyist tool. It is not affiliated with the manufacturers and does not use original manufacturing data – the geometry was independently measured and reverse-engineered from a retail part.
+Gates® and CDX® are registered trademarks of Gates Corporation; Brompton and Kinetics are trademarks of their respective owners. This is an independent hobby project and has no connection to the manufacturers. It uses no original design data. The geometry was measured on an existing **tensioner pulley** and redrawn from scratch.
 
-**For Private Use Only:** Components of the Gates Carbon Drive System may be protected by patents. In many jurisdictions (e.g., according to § 11 No. 1 PatG in Germany), private, non-commercial production for one's own bicycle is exempt from patent protection. However, **commercial production or sale** of the generated sprockets may infringe upon third-party rights and is done entirely at your own risk.
+**For private use only.** Parts of the Gates Carbon Drive system may be covered by patents. In many countries, making parts privately and non-commercially for your own bicycle is exempt from patent protection; in Germany, for instance, under § 11 No. 1 PatG. **Producing or selling** the generated sprockets **commercially** may infringe third-party rights and is entirely at your own risk.
 
-The use of self-printed components in public traffic is at your own responsibility.
+Using self-printed parts on public roads is your own responsibility.

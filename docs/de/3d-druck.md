@@ -4,29 +4,29 @@
 
 ---
 
-Das Ritzel live im [Online-Tool](https://nullforge86.github.io/gates-cdx-kettenspanner-ritzel-generator-brompton/) konfigurieren; dessen Tab **Druck-Empfehlungen** und der Abschnitt unten werden aus derselben Quelle (`web/js/print-data.js`) generiert und driften daher nie auseinander.
+Dieselben Empfehlungen stehen im Reiter **Druck-Empfehlungen** des [Konfigurators](https://nullforge86.github.io/gates-cdx-kettenspanner-ritzel-generator-brompton/). Beide werden aus einer Datei erzeugt (`web/js/print-data.js`), deshalb stimmen sie immer überein. Änderungen also dort machen und dann `npm run docs` ausführen, nicht hier im Text.
 
-<!-- PRINT:START (auto-generiert aus web/js/print-data.js – nicht von Hand ändern; `npm run build`) -->
-> ✅ Praxiserprobt: PA12-CF hat sich im realen Dauerbetrieb bewährt und erfüllt die Anforderungen – Laufleistung 2800–2850 km in ca. 5 Monaten und weiterhin im Einsatz.
+<!-- PRINT:START (auto-generiert aus web/js/print-data.js, nicht von Hand ändern; `npm run docs`) -->
+> ✅ Im Einsatz erprobt: Ein Ritzel aus PA12-CF ist in rund 5 Monaten 2800 bis 2850 km gelaufen und noch immer in Betrieb.
 >
-> **Eigenschaften PA12-CF:** sehr verschleißfest · steif & formstabil · geringe Feuchtigkeitsaufnahme · gute Gleiteigenschaften (leiser Lauf) · hohe Dauer-/Ermüdungsfestigkeit · chemikalienbeständig · leicht
+> **Eigenschaften PA12-CF:** sehr verschleißfest · steif und formstabil · geringe Feuchtigkeitsaufnahme · gute Gleiteigenschaften (leiser Lauf) · hohe Dauerfestigkeit · chemikalienbeständig · leicht
 
 ### Druckeinstellungen
 
 | Parameter | Empfehlung | Details |
 |---|---|---|
-| **Filament** | PA12-CF | Kohlenstofffaserverstärktes Nylon – extrem verschleißfest, steif, nimmt weniger Feuchtigkeit auf als PA6. |
-| **Düse** | ≥ 0,4 mm, gehärteter Stahl | CF-Fasern verstopfen kleinere Düsen und verschleißen Messing – gehärtete Stahldüse (oder Rubin) verwenden. |
-| **Füllung** | 100 % | Maximale Stabilität und Langlebigkeit der Flansche – Vollfüllung ist nötig. |
-| **Schichthöhe** | 0,12–0,16 mm | Feine Lagen für ruhigen Lauf – die Zahnflanken führen den Riemen, feine Lagen = vibrationsarmer Betrieb. |
-| **Druckgeschwindigkeit** | Langsam (~20–40 mm/s) | CF-Filament ist abrasiv und zähflüssig – langsamer Druck verbessert Schichthaftung und Maßhaltigkeit. |
-| **Kühlung (Bauteillüfter)** | 0–20 % (möglichst wenig) | Zu viel Kühlung schwächt die Schichthaftung – PA12-CF ohne oder nur mit sehr wenig Bauteillüfter drucken. |
-| **Orientierung** | Flach auf die große Fläche | Zähne werden seitlich gedruckt – kein Stützmaterial an den Flanken nötig. |
-| **Unterstützung** | Nur Nabe & Öffnungen | Der 1 mm tiefe Lagersitz druckt perfekt ohne Stützstrukturen. |
-| **Düsen-Temperatur** | 250–280 °C (Start: 260 °C) | PA12-CF braucht hohe Temperaturen. Bei 260 °C starten, ±5 °C nach Bedarf anpassen. Die CF-Variante braucht stabile Hitze. |
-| **Bett-Temperatur** | 80–120 °C | PA12-CF braucht ein beheiztes Druckbett. Höhere Temperaturen reduzieren Verzug und Schichtablösungen. |
-| **Gehäuse-Temperatur** | 60–80 °C | Mit Enclosure: stabilisiert die Druckqualität deutlich. PA12-CF ist anspruchsvoll – Gehäusekontrolle zahlt sich aus. |
-| **Trocknung** | 8 Stunden bei 70 °C | Vor dem Druck trocknen (falls die Spule offen lag). Bei langen Drucken die Spule in einer Drybox / mit Trockenmittel halten – Nylon zieht auch während des Drucks Feuchtigkeit. |
+| **Filament** | PA12-CF | Nylon mit Kohlenstofffasern. Sehr verschleißfest und steif, nimmt weniger Feuchtigkeit auf als PA6. |
+| **Düse** | ≥ 0,4 mm, gehärteter Stahl | Die Fasern verstopfen kleinere Düsen und schleifen Messing ab. Deshalb eine Düse aus gehärtetem Stahl oder mit Rubinspitze nehmen. |
+| **Füllung** | 100 % | Die Flansche brauchen volle Füllung, sonst halten sie nicht lange. |
+| **Schichthöhe** | 0,12–0,16 mm | Die Zahnflanken führen den Riemen. Je feiner die Lagen, desto ruhiger und vibrationsärmer läuft er. |
+| **Druckgeschwindigkeit** | langsam, ca. 20–40 mm/s | Das Filament ist abrasiv und zähflüssig. Langsam gedruckt haften die Schichten besser und die Maße stimmen genauer. |
+| **Kühlung (Bauteillüfter)** | 0–20 %, so wenig wie möglich | Zu viel Kühlung schwächt die Schichthaftung. Den Bauteillüfter also aus lassen oder nur ganz schwach laufen lassen. |
+| **Orientierung** | flach auf der Stirnfläche | Die Zähne entstehen so von der Seite, die Flanken brauchen kein Stützmaterial. |
+| **Unterstützung** | nur Nabe und Öffnungen | Der 1 mm tiefe Lagersitz druckt sich sauber ohne Stützen. |
+| **Düsen-Temperatur** | 250–280 °C, Start bei 260 °C | PA12-CF braucht viel und vor allem gleichmäßige Hitze. Bei 260 °C anfangen und nach Bedarf in Schritten von 5 °C anpassen. |
+| **Bett-Temperatur** | 80–120 °C | Ohne beheiztes Bett geht es nicht. Je wärmer das Bett, desto weniger verzieht sich das Teil und desto seltener lösen sich Schichten. |
+| **Gehäuse-Temperatur** | 60–80 °C | Ein beheiztes Gehäuse macht die Druckqualität deutlich gleichmäßiger. Bei einem so anspruchsvollen Material lohnt sich das. |
+| **Trocknung** | 8 Stunden bei 70 °C | Vor dem Druck trocknen, wenn die Spule offen lag. Bei langen Drucken die Spule in einer Drybox oder mit Trockenmittel halten, denn Nylon zieht auch während des Drucks Feuchtigkeit. |
 
 ### Kompatible Drucker für PA12-CF
 
@@ -36,27 +36,27 @@ Das Ritzel live im [Online-Tool](https://nullforge86.github.io/gates-cdx-kettens
 - Zortrax M300+ / M300 Dual
 - Ultimaker S5 Pro
 
-**Anforderungen:** Beheiztes Druckbett (80–120 °C) · Temperaturkontrolliertes Gehäuse (ideal 60–80 °C) · Zuverlässige Kühlung · Gute Bett-Haftung (Bondtech, PEI, Garolite)
+**Anforderungen:** Beheiztes Druckbett (80–120 °C) · Beheiztes Gehäuse (ideal 60–80 °C) · Zuverlässige Kühlung des Hotends · Gute Haftung auf dem Bett (z. B. PEI oder Garolite)
 
 ### Wichtige Hinweise
 
-1. **PA12-CF ist anspruchsvoll** – nichts für Anfänger.
-2. **Lagerung** – trockene Umgebung, Silica-Gel.
-3. **Tempern (optional)** – kontrolliertes Tempern nach dem Druck (nach Herstellerangabe, oft 1–2 h knapp unter der Erweichungstemperatur, danach langsam abkühlen) erhöht Festigkeit und Formstabilität unter mechanischer Dauerlast. Vorher an einem Probeteil testen – leichter Verzug möglich.
-4. **Passung Lagersitz** – PA12-CF schwindet beim Abkühlen. Praxiswert: den Lagersitz-Durchmesser um +0,2 mm größer auslegen (14-mm-Lager → 14,2 mm), damit das Lager (z. B. F605-2RS) fest sitzt. Am eigenen Drucker mit einem Probedruck prüfen (Schwund variiert).
-5. **Bruchfestigkeit** – PA12-CF ist sehr steif, aber spröder als PA12. Nicht überbelasten.
-6. **Druckqualität prüfen** – erste Proben vor der Serienfertigung machen.
-7. **Gesundheit** – beim Nachbearbeiten (Schleifen/Bohren) entsteht reizender CF-Feinstaub. Absaugung und Staubmaske (FFP2/FFP3) verwenden.
+1. **PA12-CF ist anspruchsvoll:** Das Material verzeiht wenig. Wer noch nie mit Nylon gedruckt hat, sollte mit etwas Einfacherem anfangen.
+2. **Lagerung:** Spule trocken aufbewahren, am besten mit Silica-Gel.
+3. **Tempern (optional):** Wird das Teil nach dem Druck getempert, hält es Dauerlast besser aus und bleibt formstabiler. Üblich sind 1 bis 2 Stunden knapp unter der Erweichungstemperatur und danach langsames Abkühlen, die genauen Werte nennt der Hersteller. Vorher an einem Probeteil ausprobieren, denn das Teil kann sich leicht verziehen.
+4. **Passung für das Lager:** PA12-CF schwindet beim Abkühlen. Bewährt hat sich, die Bohrung für den Lager-Außenring 0,2 mm größer anzulegen, beim F605-2RS also 14,2 statt 14 mm. Dann sitzt das Lager fest. Der Schwund ist von Drucker zu Drucker anders, deshalb mit einem Probedruck prüfen.
+5. **Bruchfestigkeit:** PA12-CF ist sehr steif, aber spröder als reines PA12. Schläge und Überlast verträgt es schlechter.
+6. **Erst ein Probeteil:** Bevor du das eigentliche Teil druckst, einen Probedruck machen und Maße und Oberfläche prüfen.
+7. **Gesundheit:** Beim Schleifen und Bohren entsteht feiner Faserstaub, der Atemwege und Haut reizt. Absaugung und eine FFP2- oder FFP3-Maske verwenden.
 
-### Oberfläche glätten & versiegeln (optional)
+### Oberfläche glätten und versiegeln (optional)
 
-> ⚠️ Funktionsflächen maskieren – nicht beschichten oder schleifen: Lagersitz (F605-2RS, +0,2 mm), Zahnflanken (Riemenkontakt) und Bohrung/Achssitz.
+> ⚠️ Funktionsflächen abkleben, weder beschichten noch schleifen: Lagersitz und Bohrung (Passung für das F605-2RS) sowie die Zahnflanken, auf denen der Riemen läuft.
 
-1. **Füllen** – Schichtlinien mit dünnem Sekundenkleber (CA), Epoxid (z. B. XTC-3D) oder 2K-Füllprimer füllen – reines Schleifen allein reicht bei CF-Nylon nicht.
-2. **Nass schleifen** – stufenweise 240 → 400 → 600 → 1000+, nass schleifen – bindet den reizenden CF-Feinstaub. Bei trockenen Arbeiten FFP2/FFP3-Maske.
-3. **Versiegeln** – dünn Epoxid oder 2K-PU-Klarlack (UV-/wetterfest) auftragen. Nylon vorher entfetten und leicht anschleifen (haftet sonst schlecht); ggf. Kunststoff-Haftvermittler.
-4. **Reihenfolge** – falls getempert wird: erst tempern, dann versiegeln (Hitze zerstört Beschichtungen).
-5. **Nicht ratsam** – chemisches Dampfglätten braucht Ameisensäure (giftig/ätzend) – fürs Hobby vermeiden; Heißluft/Flamme verzieht CF-Nylon.
+1. **Füllen:** Die Schichtlinien mit dünnflüssigem Sekundenkleber, Epoxid (z. B. XTC-3D) oder 2K-Füllprimer füllen. Schleifen allein reicht bei faserverstärktem Nylon nicht.
+2. **Nass schleifen:** In Stufen von 240 über 400 und 600 bis 1000 oder feiner. Nass geschliffen bleibt der Faserstaub gebunden. Wer trocken arbeitet, trägt eine FFP2- oder FFP3-Maske.
+3. **Versiegeln:** Eine dünne Schicht Epoxid oder 2K-PU-Klarlack auftragen, der UV- und wetterfest ist. Das Nylon vorher entfetten und leicht anschleifen, sonst hält die Schicht schlecht. Bei Bedarf hilft ein Haftvermittler für Kunststoff.
+4. **Reihenfolge:** Wer tempert, tempert zuerst und versiegelt danach. Die Hitze würde die Beschichtung zerstören.
+5. **Nicht ratsam:** Chemisches Dampfglätten braucht Ameisensäure, die giftig und ätzend ist. Das lässt man als Hobby besser bleiben. Heißluft oder Flamme verziehen das Teil.
 
-> ⚠️ Diese Angaben beruhen auf Recherche (Herstellerangaben, Drucker-Dokumentationen, Community-Erfahrungen, Datenblätter) und eigener Praxiserfahrung (siehe Kasten oben). Keine Garantie – bitte vor der Verwendung selbst testen und mit aktuellen Quellen abgleichen. Für Hobby-Projekte; keine kommerzielle Nutzung ohne Genehmigung.
+> ⚠️ Die Angaben stammen aus Herstellerangaben, Datenblättern, Drucker-Dokumentationen, Erfahrungen aus der Community und eigener Praxis. Eine Garantie gibt es nicht. Bitte vor dem Einsatz selbst testen und mit aktuellen Quellen abgleichen. Gedacht für Hobby-Projekte, eine kommerzielle Nutzung nur mit Genehmigung.
 <!-- PRINT:END -->

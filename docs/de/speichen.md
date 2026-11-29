@@ -4,25 +4,34 @@
 
 ---
 
-Zwischen Nabe und Zahnkranz sitzt ein massiver Steg über die volle Breite. Tragend gebraucht wird er nicht: Das Teil ist eine kugelgelagerte Umlenkrolle, überträgt also kein Drehmoment – der Steg hält nur den Zahnkranz konzentrisch zur Nabe. Über das Feld **Speichen** lassen sich dort Durchbrüche schneiden.
+Zwischen Nabe und Zahnkranz sitzt ein massiver Steg über die volle Breite. Für die Festigkeit braucht man ihn nicht. Das Teil ist eine kugelgelagerte Umlenkrolle und überträgt kein Drehmoment, der Steg hält nur den Zahnkranz mittig zur Nabe. Mit dem Feld **Speichen** lassen sich deshalb Durchbrüche hineinschneiden.
 
-| Parameter | Bedeutung |
+| Feld | Bedeutung |
 |---|---|
-| `Speichen` | Anzahl der Arme. **0 = aus** (Standard), sinnvoll sind 4–6. |
-| `Speichen Breite` | Breite eines Arms quer zur Speiche (Standard 4,5 mm). |
-| `Schwung (°)` | 0° = gerade, radiale Speichen. Größere Werte biegen die Arme tangential. Passt der Wert nicht in den Ring, wird er automatisch zurückgenommen. |
-| `Wandstärke` | Stehen bleibendes Material am Zahnkranz **und** an der Nabe (Standard 2,0 mm). Jeder Millimeter mehr nimmt dem freien Ring 2 mm weg – darüber bleibt der Steg voll: 17 Zähne bis 2,5 mm, 18 Zähne bis 3,0 mm, 19 Zähne bis 4,0 mm. |
-| `Speichen-Rundung` | Eckenradius der Öffnungen. Wird direkt in der Skizze gezeichnet, nicht als 3D-Verrundung. |
+| `Speichen` | Anzahl der Arme. **0 schaltet die Speichen ab** (Standard beim Ritzel), sinnvoll sind 4 bis 6. |
+| `Speichen Breite` | Breite eines Arms, quer zur Speiche gemessen (Standard 4,5 mm). |
+| `Schwung (°)` | Bei 0° laufen die Speichen gerade nach außen. Größere Werte biegen die Arme seitlich ab. Passt der Wert nicht in den Ring, wird er automatisch verkleinert. |
+| `Wandstärke` | Material, das am Zahnkranz **und** an der Nabe stehen bleibt (Standard 2,0 mm). Weil die Wand auf beiden Seiten wächst, kostet jeder Millimeter mehr den freien Ring 2 mm. Ab einer gewissen Stärke bleibt der Steg deshalb voll. Die Obergrenzen: 2,5 mm bei 17 Zähnen, 3,0 mm bei 18, 4,0 mm bei 19. |
+| `Speichen-Rundung` | Eckenradius der Öffnungen. Er wird direkt in die Skizze gezeichnet, nicht als 3D-Verrundung. |
+| `Kantenradius` | Rundet die Kanten der Öffnungen an den Stirnflächen (0 = scharf). Dieses Feld gibt es nur im FreeCAD-Bedienfeld. |
 
-**Ab wann es sich lohnt:** Maßgeblich ist nicht der Zahnfuß, sondern die Schmutzmulde. Sie wird mit `Mulden-Winkel` zur Stirnfläche hin tiefer und endet dort rund 2,8 mm weiter innen als am Mittelsteg – erst darunter steht Material über die volle Breite. Bleiben zwischen Nabenkragen und Kranz weniger als 5 mm frei, werden gar keine Speichen gebaut und der Steg bleibt voll. Mit den Standardwerten liegt die Grenze bei 17 Zähnen:
+## Ab wann es sich lohnt
 
-| Zähne | Freier Ring | 5 gerade Speichen |
+Wie weit die Speichen nach außen reichen dürfen, bestimmt nicht der Zahnfuß, sondern die Schmutzmulde. Sie wird über den `Mulden-Winkel` zur Stirnfläche hin tiefer und reicht dort rund 2,8 mm weiter nach innen als am Mittelsteg. Erst unterhalb davon steht Material über die volle Breite. Bleiben zwischen Nabenkragen und Zahnkranz weniger als 5 mm frei, baut das Tool gar keine Speichen und der Steg bleibt voll.
+
+Mit den Standardwerten liegt die Grenze bei 17 Zähnen:
+
+| Zähne | Freier Ring | Ersparnis mit 5 geraden Speichen |
 |---|---|---|
-| ≤ 16 | < 5 mm | – (Steg bleibt voll) |
-| 17 | 6,4 mm | −4,9 cm³ (≈ 5,2 g) |
-| 18 | 8,0 mm | −6,6 cm³ (≈ 7,0 g) |
-| 19 | 9,6 mm | −8,6 cm³ (≈ 9,1 g) |
+| ≤ 16 | < 5 mm | keine, Steg bleibt voll |
+| 17 | 6,4 mm | 4,9 cm³ (≈ 5,2 g) |
+| 18 | 8,0 mm | 6,6 cm³ (≈ 7,0 g) |
+| 19 | 9,6 mm | 8,6 cm³ (≈ 9,1 g) |
 
-Wer auch bei kleineren Ritzeln Speichen will, muss zuerst `Tiefe am Steg` oder `Mulden-Winkel` zurücknehmen.
+Wer auch bei kleineren Ritzeln Speichen möchte, muss vorher `Tiefe am Steg` oder `Mulden-Winkel` verkleinern.
 
-> **Hinweis:** Die vorgebauten Release-Dateien (12–19 Zähne) sind ohne Speichen gebaut. Sobald du Speichen aktivierst, weichen deine Werte vom Standard ab – die STL lädst du dann direkt aus dem Browser. Einen Cloud-Bau für eigene STEP-Werte gibt es zurzeit nicht (Vermittler abgeschaltet) – dafür den Körper in FreeCAD erzeugen.
+Die Spannrolle hat keinen Zahnkranz und keine Mulden. Bei ihr sind standardmäßig 5 Speichen eingeschaltet.
+
+## Speichen und STEP
+
+Die fertigen Release-Dateien für 12 bis 19 Zähne sind ohne Speichen gebaut. Sobald du Speichen einschaltest, weichen deine Werte vom Standard ab, und die Web-Version bietet dann nur noch das STL an. Ein STEP mit Speichen baut dir die [Linux-App](linux-app.md) lokal mit FreeCAD, oder du erzeugst den Körper direkt im [FreeCAD-Bedienfeld](freecad.md).

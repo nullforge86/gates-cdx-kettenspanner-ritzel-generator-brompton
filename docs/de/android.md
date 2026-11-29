@@ -6,21 +6,18 @@
 
 <img src="../../bilder/ansicht-android.png" alt="Handy-Ansicht" width="260">
 
-Dieselbe Anwendung als **installierbare App** fürs Handy. Sie bringt alles mit und läuft offline.
+Die App ist der Konfigurator fürs Handy. Sie bringt alles mit, was sie braucht, und funktioniert ohne Internet.
 
-**Herunterladen:** [ritzel-generator.apk](https://github.com/nullforge86/gates-cdx-kettenspanner-ritzel-generator-brompton/releases/download/app/ritzel-generator.apk) – der Link bleibt bei jeder neuen Fassung derselbe.
+**Herunterladen:** [ritzel-generator.apk](https://github.com/nullforge86/gates-cdx-kettenspanner-ritzel-generator-brompton/releases/download/app/ritzel-generator.apk). Der Link bleibt bei jeder neuen Fassung derselbe.
 
 **Installieren:**
 
-1. Den Link **im Handy-Browser** öffnen → die Datei lädt herunter.
-2. Die Datei öffnen (Benachrichtigung oder Ordner „Downloads“).
-3. „Aus dieser Quelle installieren“ erlauben → **Installieren**.
+1. Den Link **im Browser des Handys** öffnen, die Datei wird heruntergeladen.
+2. Die Datei öffnen, entweder über die Benachrichtigung oder im Ordner „Downloads“.
+3. „Aus dieser Quelle installieren“ erlauben und auf **Installieren** tippen.
 
-Eine neue Version einfach **über die alte** installieren, nicht vorher löschen.
+Für ein Update die neue Fassung einfach über die alte installieren. Vorher deinstallieren ist nicht nötig.
 
-**Besonderheiten:**
+**Was anders ist als im Browser:** Die App baut das ZIP mit den STL-Dateien direkt auf dem Gerät und legt es in „Downloads“ ab. Einen STEP-Knopf gibt es nicht, weil man mit der Datei am Handy ohnehin nichts anfangen kann. Die fertigen STEP-Dateien für die Standardgrößen liegen im Release „serie“.
 
-- ZIP mit STL wird auf dem Gerät gebaut und landet in „Downloads“.
-- **STEP gibt es in der App nicht** (die Datei braucht ohnehin ein CAD-Programm am Rechner). Die fertigen STEP-Dateien liegen im Release „serie“.
-
-Ausführliche Anleitung, Stolpersteine und das Signieren der App: [APK-HERUNTERLADEN.md](../../APK-HERUNTERLADEN.md).
+Die ausführliche Anleitung mit typischen Stolpersteinen und dem Signieren der App steht in [APK-HERUNTERLADEN.md](../../APK-HERUNTERLADEN.md).

@@ -42,14 +42,14 @@ function section(L) {
   // Hinweise
   out.push(`### ${h.notes}`);
   out.push('');
-  NOTES.forEach((n, i) => out.push(`${i + 1}. **${n.t[L]}** – ${n.d[L]}`));
+  NOTES.forEach((n, i) => out.push(`${i + 1}. **${n.t[L]}:** ${n.d[L]}`));
   out.push('');
   // Oberfläche / Finish
   out.push(`### ${h.finish}`);
   out.push('');
   out.push(`> ⚠️ ${h.finish_warn}`);
   out.push('');
-  FINISH.forEach((n, i) => out.push(`${i + 1}. **${n.t[L]}** – ${n.d[L]}`));
+  FINISH.forEach((n, i) => out.push(`${i + 1}. **${n.t[L]}:** ${n.d[L]}`));
   out.push('');
   // Disclaimer
   out.push(`> ${h.disclaimer}`);
@@ -70,7 +70,7 @@ for (const { file, lang } of [
     continue;
   }
   const block =
-    '<!-- PRINT:START (auto-generiert aus web/js/print-data.js – nicht von Hand ändern; `npm run build`) -->\n' +
+    '<!-- PRINT:START (auto-generiert aus web/js/print-data.js, nicht von Hand ändern; `npm run docs`) -->\n' +
     section(lang) + '\n' +
     '<!-- PRINT:END -->';
   const out = src.replace(MARKER, block);

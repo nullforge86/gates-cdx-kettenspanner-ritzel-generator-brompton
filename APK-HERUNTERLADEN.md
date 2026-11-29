@@ -1,81 +1,66 @@
-# 📱 Ritzel-Generator aufs Handy laden
+# Ritzel-Generator aufs Handy laden
 
-## ⬇️ Direkt herunterladen (immer die neueste Fassung)
+## Herunterladen
 
-**➡️ [ritzel-generator.apk herunterladen](https://github.com/nullforge86/gates-cdx-kettenspanner-ritzel-generator-brompton/releases/download/app/ritzel-generator.apk)**
+**[ritzel-generator.apk herunterladen](https://github.com/nullforge86/gates-cdx-kettenspanner-ritzel-generator-brompton/releases/download/app/ritzel-generator.apk)**
 
-Diese Datei wird bei **jeder Änderung automatisch aktualisiert** — der Link
-bleibt aber immer derselbe. Am besten im Handy-Browser als **Lesezeichen**
-speichern.
+Hinter dem Link liegt immer die neueste Fassung. Die Datei wird bei jeder Änderung automatisch neu gebaut, der Link bleibt aber gleich. Am besten speicherst du ihn im Handy-Browser als Lesezeichen.
 
-*(Falls der Link mal klemmt: [alle Fassungen ansehen](https://github.com/nullforge86/gates-cdx-kettenspanner-ritzel-generator-brompton/releases) → Release „Ritzel-Generator (Android-App)" → unter „Assets" auf `ritzel-generator.apk`.)*
+Falls der Link einmal nicht funktioniert: Unter [Releases](https://github.com/nullforge86/gates-cdx-kettenspanner-ritzel-generator-brompton/releases) das Release „Ritzel-Generator (Android-App)“ öffnen und unter „Assets“ auf `ritzel-generator.apk` tippen.
 
-## 📲 Installieren — 3 Schritte
+## Installieren
 
-1. Den Link oben **im Handy-Browser** öffnen → `ritzel-generator.apk` lädt herunter.
-2. Die Datei **öffnen** (Benachrichtigung antippen oder in „Downloads").
-3. Wenn gefragt: **„Aus dieser Quelle installieren" erlauben** → **Installieren**.
+1. Den Link oben **im Browser des Handys** öffnen. `ritzel-generator.apk` wird heruntergeladen.
+2. Die Datei öffnen, entweder über die Benachrichtigung oder im Ordner „Downloads“.
+3. Wenn Android nachfragt, **„Aus dieser Quelle installieren“ erlauben** und dann auf **Installieren** tippen.
 
-Passiert beim Antippen nichts, fehlt die Freigabe:
-**Einstellungen → Apps → Spezieller App-Zugriff → Unbekannte Apps installieren** →
-Browser bzw. Dateien-App erlauben.
+Passiert beim Antippen nichts, fehlt die Freigabe. Du findest sie unter **Einstellungen → Apps → Spezieller App-Zugriff → Unbekannte Apps installieren**. Dort den Browser oder die Dateien-App freischalten.
 
 ## Was die App kann
 
-Sie bringt die komplette Web-App mit und **läuft ohne Netz** — Werte ändern,
-3D-Vorschau drehen, STL-ZIP erzeugen, alles auf dem Gerät.
+Die App enthält den kompletten Konfigurator und **funktioniert ohne Internet**. Werte ändern, die 3D-Vorschau drehen und das ZIP mit den STL-Dateien für Ritzel und Bügel bauen, das alles passiert auf dem Gerät. Fertige Dateien landen im Ordner „Downloads“.
 
-Heruntergeladene Dateien landen im Ordner **„Downloads"**:
+STEP-Dateien gibt es in der App nicht. Mit ihnen arbeitet man ohnehin am Rechner in einem CAD-Programm. Die fertigen STEP-Dateien für die Standardgrößen liegen im Release „serie“.
 
-- **ZIP (Ritzel + Bügel als STL)** wird auf dem Gerät gebaut, geht also offline.
-- **STEP** gibt es in der App nicht — die Datei braucht ohnehin einen Rechner
-  mit CAD. Die fertigen STEP-Dateien liegen im Release „serie".
+## Aktualisieren
 
-## ⚠️ Beim Aktualisieren
+Die alte App **nicht vorher deinstallieren**. Die neue APK einfach darüber installieren, die Einstellungen bleiben dabei erhalten.
 
-- **Nicht vorher deinstallieren** — einfach die neue APK **über die alte drüber
-  installieren**.
-- Behält der Browser die alte Datei in „Downloads"? Dann die alte
-  `ritzel-generator.apk` dort löschen, damit du sicher die neue erwischst.
+Manche Browser behalten die alte Datei in „Downloads“ und hängen an die neue eine Nummer an. Lösch die alte `ritzel-generator.apk` dort, dann erwischst du sicher die neue.
 
-## 🔑 Einmalig: Signaturschlüssel anlegen
+## Für Entwickler: Signaturschlüssel anlegen
 
-Ohne festen Schlüssel bekommt jede APK aus der CI eine andere Signatur —
-Android verweigert dann das Drüber-Installieren, und du müsstest jedes Mal
-deinstallieren.
+Das ist nur einmal nötig und nur für den, der die App über GitHub baut. Ohne festen Schlüssel bekommt jede APK aus der CI eine andere Signatur. Android verweigert dann das Installieren über die alte Fassung, und man müsste jedes Mal deinstallieren.
 
-Einmal am PC anlegen:
+Den Schlüssel einmal am PC anlegen:
 
 ```bash
 keytool -genkeypair -v -keystore ritzel-generator.jks -keyalg RSA -keysize 2048 \
         -validity 10000 -alias ritzel
 ```
 
-Dann in GitHub hinterlegen (*Settings → Secrets and variables → Actions*):
+Dann in GitHub unter *Settings → Secrets and variables → Actions* hinterlegen:
 
 | Name | Inhalt |
 |---|---|
 | `SIGNIER_KEYSTORE_B64` | Ausgabe von `base64 -w0 ritzel-generator.jks` |
-| `SIGNIER_KEYSTORE_PASSWORT` | das Passwort für die Datei |
+| `SIGNIER_KEYSTORE_PASSWORT` | Passwort der Datei |
 | `SIGNIER_ALIAS` | `ritzel` |
-| `SIGNIER_ALIAS_PASSWORT` | das Passwort für den Alias |
+| `SIGNIER_ALIAS_PASSWORT` | Passwort des Alias |
 
-**Die `.jks`-Datei gut aufheben** — geht sie verloren, lässt sich nie wieder ein
-Update über die bestehende Installation legen.
+**Die `.jks`-Datei gut aufheben.** Geht sie verloren, lässt sich kein Update mehr über eine bestehende Installation legen.
 
-Solange die Schlüssel fehlen, baut GitHub eine Debug-APK. Die lässt sich
-installieren und benutzen, nur Updates darüber gehen dann nicht.
+Solange die Schlüssel fehlen, baut GitHub eine Debug-APK. Die lässt sich ganz normal installieren und benutzen, nur Updates darüber funktionieren nicht.
 
-## Selbst bauen (am PC)
+## Selbst bauen
 
 ```bash
 npm install && npm run build
 cd android && ./gradlew assembleDebug
 ```
 
-Die fertige Datei liegt dann unter
-`android/app/build/outputs/apk/debug/app-debug.apk`.
+Die fertige Datei liegt danach unter `android/app/build/outputs/apk/debug/app-debug.apk`.
 
-## Ohne Installation: im Browser
+## Ganz ohne Installation
 
-Geht auch ohne APK: <https://nullforge86.github.io/gates-cdx-kettenspanner-ritzel-generator-brompton/>
+Der Konfigurator läuft auch direkt im Browser: <https://nullforge86.github.io/gates-cdx-kettenspanner-ritzel-generator-brompton/>

@@ -4,11 +4,12 @@
 
 ---
 
-The default values (Bore Ø 14 mm, bearing seat Ø 16 mm × 1 mm) are designed exactly for the **F605-2RS (5 × 14 × 5 mm)** miniature flanged ball bearing, which fits perfectly onto the Brompton belt tensioner axle. You will need 2 pieces (one per side), with the flange resting in the 1 mm deep recess.
+The default values match the **F605-2RS (5 × 14 × 5 mm)** miniature flanged ball bearing, which fits the axle of the Brompton belt tensioner. The bore (Ø 14 mm) takes the outer ring, the bearing seat (Ø 16 mm, 1 mm deep) takes the flange. You need two, one per side.
 
-<img src="../../bilder/f605-2rs-zeichnung.jpg" alt="F605-2RS Dimension Drawing" width="280">
+<img src="../../bilder/f605-2rs-zeichnung.jpg" alt="F605-2RS dimension drawing" width="280">
 
-* **Important:** Be sure to get the **2RS variant** (rubber-sealed on both sides). They provide much better protection against rain and road grit on the belt tensioner than metal-shielded (ZZ) versions.
-* For all-weather commuters, the stainless steel version **SF605-2RS** is highly recommended.
-* **Test the Fit:** PA12-CF shrinks as it cools. The author's proven value is to make the bearing-seat diameter **+0.2 mm** larger (e.g. a 14 mm bearing → 14.2 mm) for a firm press fit. Shrinkage varies by printer, so print a small test ring first and fine-tune the `Bore Ø` parameter in 0.1 mm steps.
-* **Press, Don't Hammer:** Carefully press the bearings into place (e.g., using a vise with a matching washer). Apply force only to the outer ring, never to the inner ring.
+**Which version:** get the **2RS type**, sealed with rubber on both sides. On the tensioner the bearing catches a lot of spray and grit, and rubber seals keep that out far better than the metal shields of the ZZ type. If you ride all year round, the stainless **SF605-2RS** is worth it.
+
+**Fit:** PA12-CF shrinks as it cools. Making the bore 0.2 mm larger, so 14.2 instead of 14 mm, has worked well and gives a firm press fit. Shrinkage depends on the printer, though. Print a small test ring first and adjust the `Bore Ø` field in 0.1 mm steps.
+
+**Press, don't hammer:** press the bearings in carefully, for example in a vice with a suitable washer. Push only on the outer ring, never on the inner ring.

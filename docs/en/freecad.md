@@ -4,22 +4,35 @@
 
 ---
 
-1. Copy the project folder into your FreeCAD macro directory (or any location of your choice).
-2. Run `freecad/main.py` as a macro in FreeCAD. The **"Zahnrad Setup"** (Gear Setup) panel will automatically dock on the right side.
-   On Linux (FreeCAD as Flatpak) a double-click on `linux/freecad-starter/Ritzel-Generator.desktop` does the same.
+This is where the real CAD solid with exact fillets is made. The panel is called **"Zahnrad Setup"** and its interface is in German; the English names are given in brackets below.
 
-| Button | Function |
+**Requirements:** FreeCAD 1.1 or later, nothing else. It has been tested with the Flatpak on Linux.
+
+**Starting it:**
+
+1. Copy the project folder into your FreeCAD macro directory, or anywhere else you like.
+2. In FreeCAD, run `freecad/main.py` as a macro. The panel docks on the right.
+
+On Linux with FreeCAD as a Flatpak you can also double-click `linux/freecad-starter/Ritzel-Generator.desktop`.
+
+<img src="../../bilder/panel.png" alt="Zahnrad Setup panel" width="320">
+
+## Choosing the part
+
+At the very top is the **Bauteil** (part) selector with three entries: **Ritzel** (sprocket), **Spannrolle** (idler roller) and **Riemenschutz-Bügel** (belt guard). Each part has its own fields and buttons.
+
+Sprocket and idler roller come with these buttons:
+
+| Button | What it does |
 |---|---|
-| **Vorschau** (Preview) | Redraws only the sketch of the tooth profile (extremely fast). |
-| **Körper erzeugen** (Create Body) | Builds the complete PartDesign solid body. |
-| **Fertigteil** (Finished Part) | Creates a clean copy (`RitzelFertig`) without the feature tree – perfect for STL/STEP export. |
+| **Vorschau** (preview) | Redraws only the tooth-profile sketch, almost instantly. |
+| **Körper erzeugen** (create body) | Builds the complete PartDesign solid. |
+| **Fertigteil** (finished part) | Creates a clean copy (`RitzelFertig`) without the feature tree. Use it for exporting STL or STEP. |
 
-**Choosing the part:** At the top of the panel the **Bauteil** (part) selector offers three entries: **Ritzel** (sprocket), **Spannrolle** (idler roller) and **Riemenschutz-Bügel** (belt guard). Each part has its own fields and buttons.
+The **"Rundungen anwenden"** (apply fillets) checkbox turns the fillets on and off. They take most of the calculation time, so leave them off while you are drafting and switch them on for the final part.
 
-**Belt guard:** When you select it, the panel takes tooth count, centre distance and tip Ø over from the sprocket so the guard fits. You can still change the values afterwards. **Riemenschutz-Bügel erzeugen** builds it to match the active workbench: as a finished solid in **Part**, as a body with history in **Part Design** (other workbenches behave like Part Design). The guard exists for **12–18 teeth** only.
+## Belt guard
 
-**Tip:** The **"Rundungen anwenden"** (Apply Fillets) checkbox controls the fillets. Since these consume the most performance during calculation, it is best to leave them unchecked for quick drafts. Enable them only for the final part export.
+When you select the guard, the panel copies tooth count, centre distance and tip Ø from the sprocket so that it fits. You can still change the values on the guard afterwards.
 
-**Prerequisites:** FreeCAD 1.1+ (tested as Flatpak on Linux), no additional dependencies. The panel UI is in German.
-
-<img src="../../bilder/panel.png" alt="Zahnrad Setup Panel" width="320">
+**Riemenschutz-Bügel erzeugen** (create belt guard) follows the active workbench. In **Part** you get a finished solid, in **Part Design** a body with history. Every other workbench behaves like Part Design. The guard is only available for **12 to 18 teeth**.

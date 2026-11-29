@@ -38,21 +38,21 @@ Nicht mischen — Web, Android, Linux-App und FreeCAD sind verschiedene Dinge.
 - **Android:** `android/app/src/main/java/.../MainActivity.kt` (Download-Brücke `AndroidDownload`), `android/app/build.gradle`. Debug-APK: `cd android && ./gradlew assembleDebug`.
 - **Linux-App:** `linux/ritzel-generator.py` (STEP lokal: `linux/step_lokal.py`, Test `python3 -m unittest discover -s linux`), Paket bauen mit `linux/bauen-deb.sh` → `linux/dist/*.deb` (nicht in Git).
 - **FreeCAD-Starter:** `linux/freecad-starter/` (Doppelklick-Datei, startet FreeCAD mit `freecad/main.py`).
-- **STEP-Vermittler (Cloud-Bau auf Zuruf):** `worker/` (Cloudflare Worker) — läuft seit 2026-10-06 wieder (neu deployt, `STEP_API` in `web/js/config.js` zeigt darauf; Token siehe Erinnerung unten).
+- **STEP-Vermittler (Cloud-Bau auf Zuruf):** `worker/` (Cloudflare Worker) — zurzeit **abgeschaltet**, `STEP_API` in `web/js/config.js` ist leer (siehe Abschnitt „STEP-Cloud-Build deaktiviert“ unten).
 - **CI:** `pages.yml` (Web veröffentlichen), `android.yml` (APK), `build-ritzel.yml` (Körper bauen), `release-serie.yml` (Release 12–19 Zähne), `pruefen.yml` + `bau-pruefen.yml` (Prüfungen im PR).
-- **Doku:** `README.de.md` / `README.md` (kurzer Überblick mit den 4 Versionen), Details in `docs/de/` und `docs/en/` (je eine Seite pro Version plus Speichen, Lager, 3D-Druck, Projektstruktur, Rechtliches), `APK-HERUNTERLADEN.md` (Android). Aufbau nach dem Muster von `kaysiebke-cell/FreeCAD_MultiAI_Panel`. Die Seiten `docs/*/3d-druck.md` werden aus `web/js/print-data.js` erzeugt (`npm run docs`) — nicht von Hand ändern. Bilder in `bilder/` (`ansicht-*.png` = Ansichten der vier Versionen).
+- **Doku:** `README.de.md` / `README.md` (kurzer Überblick mit den 4 Versionen), Details in `docs/de/` und `docs/en/` (je eine Seite pro Version plus Speichen, Lager, 3D-Druck, Projektstruktur, Rechtliches), `APK-HERUNTERLADEN.md` (Android). Aufbau nach dem Muster von `kaysiebke-cell/FreeCAD_MultiAI_Panel`. Die Seiten `docs/*/3d-druck.md` werden aus `web/js/print-data.js` erzeugt (`npm run docs`) — nicht von Hand ändern. Schreibstil der Doku: natürlich und direkt, keine Gedankenstriche als Stilmittel, keine Floskeln. Bilder in `bilder/` (`ansicht-*.png` = Ansichten der vier Versionen).
 
 ## Unterschiede im Verhalten (Stand 2026-10-26)
 
 | | Web | Android | Linux-App | FreeCAD |
 |---|---|---|---|---|
-| STEP-Button | ja (Standardwerte: fertige Release-ZIP; eigene Werte: Cloud-Bau) | **nein, ausgeblendet** (`window.AndroidDownload`) | ja, **baut immer lokal mit FreeCAD** (`linux/step_lokal.py` → `freecad/build_headless.py`), kein Release, keine Cloud | gibt es nicht (Export über „Fertigteil“) |
-| STEP für eigene Werte per Cloud | ja (Worker `ritzel-step`, ca. 2–3 Min) | – | **nein**, lokal mit FreeCAD (Flatpak `org.freecad.FreeCAD` oder `freecadcmd`) | – |
+| STEP-Button | ja, nur Standardwerte (fertige Release-ZIP); Cloud-Bau für eigene Werte abgeschaltet | **nein, ausgeblendet** (`window.AndroidDownload`) | ja, **baut immer lokal mit FreeCAD** (`linux/step_lokal.py` → `freecad/build_headless.py`), kein Release, keine Cloud | gibt es nicht (Export über „Fertigteil“) |
+| STEP für eigene Werte per Cloud | zurzeit nein (`STEP_API` leer; mit Worker ca. 2–5 Min) | – | **nein**, lokal mit FreeCAD (Flatpak `org.freecad.FreeCAD` oder `freecadcmd`) | – |
 | Download STL/ZIP | Browser-Download | Brücke → `Downloads` | WebKit → `~/Downloads` | Export im Programm |
 | Verrundungen | genähert | genähert | genähert | exakt (CAD) |
 | Riemenführung Ø `0` | **automatisch** (Zahnkranz − 1,1 mm) | automatisch | automatisch | automatisch |
 | Riemenführung Breite `0` | kein Ring | kein Ring | kein Ring | kein Ring |
-| Läuft offline | nein | ja | ja | ja |
+| Läuft offline | teilweise (Service Worker, nach dem ersten Besuch) | ja | ja | ja |
 
 Pflege dieser Tabelle: bei jeder Änderung, die nur eine Version betrifft, hier eintragen.
 

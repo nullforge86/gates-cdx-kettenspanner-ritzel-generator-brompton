@@ -8,17 +8,18 @@
 
 **Direkt im Browser, ohne Installation:** <https://nullforge86.github.io/gates-cdx-kettenspanner-ritzel-generator-brompton/>
 
-Zahnprofil, Schmutzmulden, Riemenführung, Nabe und Kugellagersitze verändern sich sofort mit deinen Werten. Die 3D-Ansicht lässt sich mit Maus oder Finger drehen und zoomen.
+Zahnprofil, Schmutzmulden, Riemenführung, Nabe und Lagersitze ändern sich sofort, wenn du einen Wert anpasst. Die 3D-Ansicht lässt sich mit Maus oder Finger drehen und zoomen.
 
-- Die Erklärungen zu den Feldern sind eingeklappt – der Knopf **ⓘ** rechts in der Tab-Leiste blendet sie ein und aus. Die Einstellung bleibt bis zum nächsten Besuch erhalten.
-- Sprache umschalten mit **DE / EN**.
-- Reiter **Ritzel**, **Spannrolle** und **Druck-Empfehlungen**.
+Oben gibt es die Reiter **Ritzel**, **Spannrolle** und **Druck-Empfehlungen**, daneben den Sprachumschalter **DE / EN**. Die Erklärungen zu den Feldern sind anfangs eingeklappt. Der Knopf **ⓘ** rechts in der Reiterleiste blendet sie ein und aus, und der Browser merkt sich die Einstellung für den nächsten Besuch.
 
-**Zwei Wege zum Download:**
+## Herunterladen
 
-- **Fertige Dateien laden:** Für die Standardgrößen **12 bis 19 Zähne** liegen fertig verrundete STL- und STEP-Dateien bereit (Release „serie“).
-- **Eigene Maße:** Werte frei eintragen (Zähnezahl **12–19**). Das **STL** kommt direkt aus dem Browser (Verrundungen angenähert). Ein **STEP** mit exakten CAD-Verrundungen baut ein Cloud-Dienst in etwa 2–3 Minuten.
+Das **STL** kommt immer direkt aus dem Browser, egal welche Werte du eingetragen hast. Es ist ein geschlossenes Netz, das Slicer wie Orca, Prusa oder Cura ohne Reparatur einlesen. Die Verrundungen sind dabei angenähert.
 
-Das STL ist ein geschlossenes Netz, das Slicer (Orca, Prusa, Cura) ohne Reparatur einlesen.
+Ein **STEP** mit exakten CAD-Verrundungen gibt es in der Web-Version nur für die Standardwerte. Für 12 bis 19 Zähne liegen fertige Dateien im Release „serie“, der Knopf lädt Ritzel und Bügel zusammen als ZIP. Für die Spannrolle gibt es kein fertiges STEP.
 
-**Hinweis:** Der Knopf „Als App installieren“ legt die Webseite als Browser-App ab. Das ist **nicht** die Linux-Anwendung, siehe [Linux-App](linux-app.md).
+Weichen deine Werte vom Standard ab, bietet die Seite nur das STL an. Der Cloud-Dienst, der dafür früher STEP-Dateien gebaut hat, ist zurzeit abgeschaltet. Eigene Werte als STEP bekommst du über die [Linux-App](linux-app.md) oder [FreeCAD](freecad.md).
+
+## Als App installieren
+
+Der Knopf „Als App installieren“ legt die Webseite als Browser-App ab. Sie startet dann in einem eigenen Fenster und funktioniert nach dem ersten Besuch auch ohne Netz. Das ist aber **nicht** die Linux-Anwendung, auch wenn der Name ähnlich klingt. Die echte Linux-App beschreibt die Seite [Linux-App](linux-app.md).

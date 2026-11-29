@@ -14,8 +14,8 @@ export function renderPrint(lang) {
     `<dd><b>${esc(s.v[L])}</b><span>${esc(s.d[L])}</span></dd></div>`).join('');
   const printers = PRINTERS.map(p => `<li>${esc(p)}</li>`).join('');
   const reqs = REQS[L].map(r => `<li>${esc(r)}</li>`).join('');
-  const notes = NOTES.map(n => `<li><b>${esc(n.t[L])}</b> – ${esc(n.d[L])}</li>`).join('');
-  const finish = FINISH.map(n => `<li><b>${esc(n.t[L])}</b> – ${esc(n.d[L])}</li>`).join('');
+  const notes = NOTES.map(n => `<li><b>${esc(n.t[L])}:</b> ${esc(n.d[L])}</li>`).join('');
+  const finish = FINISH.map(n => `<li><b>${esc(n.t[L])}:</b> ${esc(n.d[L])}</li>`).join('');
   return (
     `<article class="printdoc">` +
     `<h2>${esc(h.heading)}</h2>` +

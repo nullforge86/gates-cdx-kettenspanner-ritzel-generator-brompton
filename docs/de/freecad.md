@@ -4,22 +4,35 @@
 
 ---
 
-1. Kopiere den Projektordner in dein FreeCAD-Makroverzeichnis (oder an einen Ort deiner Wahl).
-2. Starte die `freecad/main.py` als Makro in FreeCAD. Das Bedienfeld **"Zahnrad Setup"** dockt sich automatisch rechts an.
-   Unter Linux (FreeCAD als Flatpak) startet das auch per Doppelklick auf `linux/freecad-starter/Ritzel-Generator.desktop`.
+Hier entsteht der echte CAD-Körper mit exakten Verrundungen. Das Bedienfeld heißt **„Zahnrad Setup“** und ist komplett auf Deutsch.
 
-| Button | Funktion |
+**Voraussetzungen:** FreeCAD 1.1 oder neuer, sonst nichts. Getestet ist es mit dem Flatpak unter Linux.
+
+**Starten:**
+
+1. Den Projektordner in dein FreeCAD-Makroverzeichnis kopieren oder an einen beliebigen anderen Ort.
+2. In FreeCAD `freecad/main.py` als Makro ausführen. Das Bedienfeld dockt sich rechts an.
+
+Unter Linux mit FreeCAD als Flatpak geht es auch per Doppelklick auf `linux/freecad-starter/Ritzel-Generator.desktop`.
+
+<img src="../../bilder/panel.png" alt="Bedienfeld „Zahnrad Setup“" width="320">
+
+## Bauteil wählen
+
+Ganz oben steht die Auswahl **Bauteil** mit drei Einträgen: **Ritzel**, **Spannrolle** und **Riemenschutz-Bügel**. Jedes Bauteil bringt seine eigenen Felder und Knöpfe mit.
+
+Für Ritzel und Spannrolle gibt es diese Knöpfe:
+
+| Knopf | Was er tut |
 |---|---|
-| **Vorschau** | Zeichnet nur die Skizze des Zahnprofils neu (geht extrem schnell). |
-| **Körper erzeugen** | Baut den kompletten PartDesign-Körper auf. |
-| **Fertigteil** | Erstellt eine saubere Kopie (`RitzelFertig`) ohne Feature-Baum – perfekt für den STL/STEP-Export. |
+| **Vorschau** | Zeichnet nur die Skizze des Zahnprofils neu. Das geht in einem Augenblick. |
+| **Körper erzeugen** | Baut den kompletten PartDesign-Körper. |
+| **Fertigteil** | Legt eine saubere Kopie (`RitzelFertig`) ohne Feature-Baum an. Die nimmst du für den Export als STL oder STEP. |
 
-**Bauteil wählen:** Oben im Bedienfeld steht die Auswahl **Bauteil** mit drei Einträgen: **Ritzel**, **Spannrolle** und **Riemenschutz-Bügel**. Jedes Bauteil hat seine eigenen Felder und Knöpfe.
+Die Checkbox **„Rundungen anwenden“** schaltet die Verrundungen ein und aus. Sie kosten beim Berechnen die meiste Zeit. Für Entwürfe lässt man sie deshalb aus und schaltet sie erst für das fertige Teil ein.
 
-**Riemenschutz-Bügel:** Wählst du ihn aus, übernimmt das Bedienfeld Zähnezahl, Mitte-Mitte und Kopf-Ø vom Ritzel, damit der Bügel passt. Danach lassen sich die Werte am Bügel noch ändern. **Riemenschutz-Bügel erzeugen** baut ihn passend zur Arbeitsumgebung: in **Part** als fertigen Körper, in **Part Design** als Body mit Verlauf (in anderen Umgebungen wie Part Design). Den Bügel gibt es nur für **12–18 Zähne**.
+## Riemenschutz-Bügel
 
-**Tipp:** Die Checkbox **"Rundungen anwenden"** steuert die Verrundungen. Da diese beim Berechnen am meisten Performance fressen, lässt man sie für schnelle Entwürfe am besten weg. Erst für das finale Teil aktivieren.
+Wählst du den Bügel aus, übernimmt das Bedienfeld Zähnezahl, Mitte-Mitte und Kopf-Ø vom Ritzel, damit er passt. Die Werte lassen sich danach am Bügel noch ändern.
 
-**Voraussetzungen:** FreeCAD 1.1+ (getestet als Flatpak unter Linux), keine weiteren Abhängigkeiten. Die UI des Panels ist auf Deutsch.
-
-<img src="../../bilder/panel.png" alt="Bedienfeld &quot;Zahnrad Setup&quot;" width="320">
+**Riemenschutz-Bügel erzeugen** richtet sich nach der aktiven Arbeitsumgebung. In **Part** entsteht ein fertiger Körper, in **Part Design** ein Body mit Verlauf. Alle anderen Arbeitsumgebungen verhalten sich wie Part Design. Den Bügel gibt es nur für **12 bis 18 Zähne**.

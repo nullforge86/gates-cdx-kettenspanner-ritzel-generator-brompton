@@ -1,60 +1,61 @@
 # STEP-Vermittler (Cloudflare Worker)
 
-Kleiner, kostenloser Serverless-Dienst, der den **On-Demand-STEP-Build für
-eigene Werte** ermöglicht. Er hält einen GitHub-Token als Secret (der darf
-niemals in die öffentliche Web-Seite) und löst damit den Actions-Build
-`build-ritzel.yml` mit den gewählten Parametern aus, wartet auf das Ergebnis
-und reicht die STEP-ZIP (Ritzel + Bügel) an den Browser durch.
+> **Stand: abgeschaltet.** In `web/js/config.js` ist `STEP_API` leer, die Web-Version bietet für eigene Werte deshalb nur das STL an. STEP mit eigenen Werten bauen zurzeit die Linux-App (lokal mit FreeCAD) und das FreeCAD-Bedienfeld. Die Anleitung unten beschreibt, wie man den Dienst wieder in Betrieb nimmt.
 
-Ohne diesen Worker funktioniert die Seite normal weiter — bei eigenen Werten
-gibt es dann statt des Cloud-Build-Buttons nur einen Hinweis, der STL-Download
-bleibt.
+Der Worker ist ein kleiner, kostenloser Serverless-Dienst, mit dem die Web-Version STEP-Dateien für eigene Werte bauen lassen kann. Er verwahrt einen GitHub-Token als Secret, denn der darf nie in die öffentliche Webseite. Damit startet er den Actions-Bau `build-ritzel.yml` mit den gewählten Werten, wartet auf das Ergebnis und reicht das STEP-ZIP mit Ritzel und Bügel an den Browser weiter.
 
-## Einrichtung (einmalig, ~10 Min)
+Ohne Worker läuft die Seite ganz normal. Bei eigenen Werten erscheint dann statt des Bau-Knopfs nur ein Hinweis, das STL lässt sich weiterhin herunterladen.
 
-### 1. Feingranularen GitHub-Token erstellen
-GitHub → **Settings → Developer settings → Fine-grained personal access tokens
-→ Generate new token**:
+## Einrichtung
+
+Einmalig, dauert etwa zehn Minuten.
+
+### 1. Feingranularen GitHub-Token anlegen
+
+In GitHub unter **Settings → Developer settings → Fine-grained personal access tokens → Generate new token**:
+
 - **Resource owner:** dein Account
-- **Repository access:** *Only select repositories* → dieses Repo
+- **Repository access:** *Only select repositories*, dann dieses Repository
 - **Permissions → Repository → Actions:** *Read and write*
-- **Permissions → Repository → Contents:** *Read-only* (für den Artifact-Zugriff)
-- Ablauf nach Wunsch. Token kopieren (wird nur einmal angezeigt).
+- **Permissions → Repository → Contents:** *Read-only* (nötig für den Zugriff auf die Artefakte)
+- Ablaufdatum nach Wunsch
 
-### 2. Worker deployen
-Node.js vorausgesetzt. Im Ordner `worker/`:
+Den Token sofort kopieren, GitHub zeigt ihn nur einmal an.
+
+### 2. Worker veröffentlichen
+
+Node.js muss installiert sein. Dann im Ordner `worker/`:
 
 ```bash
 cd worker
 npx wrangler login          # einmalig, öffnet den Browser
-# ALLOWED_ORIGIN in wrangler.toml auf deine Pages-URL prüfen/anpassen
+# vorher in wrangler.toml prüfen, ob ALLOWED_ORIGIN auf deine Pages-Adresse zeigt
 npx wrangler deploy
 npx wrangler secret put GITHUB_TOKEN   # den Token aus Schritt 1 einfügen
 ```
 
-`wrangler deploy` gibt die Worker-URL aus, z. B.
-`https://ritzel-step.<dein-name>.workers.dev`.
+`wrangler deploy` gibt die Adresse des Workers aus, zum Beispiel `https://ritzel-step.<dein-name>.workers.dev`. Trag sie erst in die Webseite ein, wenn der Worker unter dieser Adresse tatsächlich antwortet.
 
-### 3. Web-Seite verbinden
-In `web/js/config.js` die Worker-URL eintragen:
+### 3. Webseite verbinden
+
+In `web/js/config.js` die Adresse eintragen:
 
 ```js
 export const STEP_API = 'https://ritzel-step.<dein-name>.workers.dev';
 ```
 
-Committen und pushen → der Pages-Deploy schaltet den Button
-„📐 STEP für diese Werte bauen" bei abweichenden Werten frei.
+Nach Commit und Push veröffentlicht GitHub Pages die Seite neu. Bei abweichenden Werten erscheint dann der Knopf „📐 STEP für diese Werte bauen“.
 
-## Ablauf zur Laufzeit
-1. Browser `POST /build` mit `{ params }` → Worker prüft die Werte, löst den
-   Build aus, gibt eine `id` zurück.
-2. Browser pollt `GET /status?id=…` bis `done`.
-3. Browser lädt `GET /result?id=…` → Worker holt das `step-download`-Artifact
-   und streamt es als ZIP.
+## Was zur Laufzeit passiert
 
-## Sicherheit / Missbrauch
-- Der Worker akzeptiert nur die bekannten Parameter und klemmt sie auf
-  sinnvolle Bereiche (`RANGES` in `step-proxy.js`) — keine beliebigen Eingaben.
-- Er kann ausschließlich `build-ritzel.yml` auf `main` auslösen, sonst nichts.
-- Der Endpunkt ist öffentlich. Wer Missbrauch (viele Builds) ausschließen
-  will, kann in Cloudflare **Rate Limiting** oder **Turnstile** davorschalten.
+1. Der Browser schickt `POST /build` mit `{ params }`. Der Worker prüft die Werte, startet den Bau und gibt eine `id` zurück.
+2. Der Browser fragt `GET /status?id=…` ab, bis der Bau fertig ist.
+3. Der Browser lädt `GET /result?id=…`. Der Worker holt das Artefakt `step-download` und gibt es als ZIP weiter.
+
+Ein Bau dauert typischerweise zwei bis fünf Minuten.
+
+## Sicherheit und Missbrauch
+
+- Der Worker nimmt nur die bekannten Parameter an und begrenzt sie auf sinnvolle Bereiche (`RANGES` in `step-proxy.js`). Beliebige Eingaben kommen nicht durch.
+- Er kann ausschließlich `build-ritzel.yml` auf `main` starten, sonst nichts.
+- Der Endpunkt ist öffentlich. Wer verhindern will, dass jemand massenhaft Bauten anstößt, kann in Cloudflare **Rate Limiting** oder **Turnstile** davorschalten.

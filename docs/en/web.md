@@ -6,19 +6,20 @@
 
 <img src="../../bilder/ansicht-web.png" alt="Web configurator in the browser" width="720">
 
-**Right in the browser, no installation:** <https://nullforge86.github.io/gates-cdx-kettenspanner-ritzel-generator-brompton/>
+**Right in your browser, nothing to install:** <https://nullforge86.github.io/gates-cdx-kettenspanner-ritzel-generator-brompton/>
 
-Tooth profile, debris pockets, belt guide, hub and bearing seats change instantly with your values. Rotate and zoom the 3D view with mouse or finger.
+Tooth profile, dirt pockets, belt guide, hub and bearing seats update the moment you change a value. You can rotate and zoom the 3D view with mouse or finger.
 
-- The explanations of the fields are collapsed – the **ⓘ** button at the right of the tab bar shows and hides them. The choice is remembered for your next visit.
-- Switch the language with **DE / EN**.
-- Tabs **Sprocket**, **Idler roller** and **Print guide**.
+At the top are the tabs **Sprocket**, **Idler roller** and **Print guide**, next to the **DE / EN** language switch. The explanations for each field start out collapsed. The **ⓘ** button at the right of the tab bar shows and hides them, and the browser remembers your choice for next time.
 
-**Two ways to download:**
+## Downloads
 
-- **Download ready-made files:** For the standard sizes **12 to 19 teeth**, finished rounded STL and STEP files are available (release "serie").
-- **Custom dimensions:** Enter the values freely (tooth count **12–19**). The **STL** comes straight from the browser (fillets approximated). A **STEP** with exact CAD fillets is built by a cloud service in about 2–3 minutes.
+The **STL** always comes straight from the browser, whatever values you entered. It is a closed mesh that slicers such as Orca, Prusa or Cura read without repair. Fillets are approximated.
 
-The STL is a closed mesh that slicers (Orca, Prusa, Cura) read without repair.
+A **STEP** file with exact CAD fillets is only available for the standard values in the web version. Ready-made files for 12 to 19 teeth sit in the "serie" release, and the button downloads sprocket and guard together as a ZIP. There is no ready-made STEP for the idler roller.
 
-**Note:** The "Install as app" button stores the web page as a browser app. That is **not** the Linux application, see [Linux app](linux-app.md).
+Once your values differ from the standard, the page offers only the STL. The cloud service that used to build STEP files for custom values is switched off for now. To get your own values as STEP, use the [Linux app](linux-app.md) or [FreeCAD](freecad.md).
+
+## Install as app
+
+The "Install as app" button saves the web page as a browser app. It then opens in its own window and, after the first visit, also works offline. This is **not** the Linux application, even though the name sounds similar. The real Linux app is described on the [Linux app](linux-app.md) page.
