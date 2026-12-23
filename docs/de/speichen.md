@@ -12,7 +12,8 @@ Zwischen Nabe und Zahnkranz sitzt ein massiver Steg über die volle Breite. Für
 | `Speichen Breite` | Breite eines Arms, quer zur Speiche gemessen (Standard 4,5 mm). |
 | `Schwung (°)` | Bei 0° laufen die Speichen gerade nach außen. Größere Werte biegen die Arme seitlich ab. Passt der Wert nicht in den Ring, wird er automatisch verkleinert. |
 | `Wandstärke` | Material, das am Zahnkranz **und** an der Nabe stehen bleibt (Standard 2,0 mm). Weil die Wand auf beiden Seiten wächst, kostet jeder Millimeter mehr den freien Ring 2 mm. Ab einer gewissen Stärke bleibt der Steg deshalb voll. Die Obergrenzen: 2,5 mm bei 17 Zähnen, 3,0 mm bei 18, 4,0 mm bei 19. |
-| `Speichen-Rundung` | Eckenradius der Öffnungen. Er wird direkt in die Skizze gezeichnet, nicht als 3D-Verrundung. |
+| `Speichen-Dicke` | Dicke der Arme quer zur Scheibe. Bei 0 sind die Arme so breit wie das Ritzel. Ein kleinerer Wert setzt sie auf beiden Seiten gleich weit zurück, Kranz und Nabe bleiben voll. Der Grund der Stufe läuft mit einer Hohlkehle in Nabe und Kranz, es bleibt dort keine scharfe Kante. Dünner als 2 mm werden die Arme nicht. Beim flachen Druck hängen zurückgesetzte Arme unten in der Luft und brauchen Stützen. |
+| `Speichen-Rundung` | Eckenradius der Öffnungen. Er wird direkt in die Skizze gezeichnet, nicht als 3D-Verrundung. Am Kranz darf er größer sein als die Armbreite, damit auch schmale Arme weich in den Kranz laufen. An der Nabe ist er höchstens so groß wie die Armbreite. |
 | `Kantenradius` | Rundet die Kanten der Öffnungen an den Stirnflächen (0 = scharf). Dieses Feld gibt es nur im FreeCAD-Bedienfeld. |
 
 ## Ab wann es sich lohnt

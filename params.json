@@ -165,6 +165,15 @@
               "kommentar": "Wand am Kranz UND an der Nabe"
             },
             {
+              "key": "speichen_dicke",
+              "i18n": "spokes_thick",
+              "de": "Speichen-Dicke",
+              "standard": 0.0,
+              "schritt": 0.5,
+              "zusatz": "0 = volle Breite",
+              "kommentar": "axiale Dicke der Arme; Kranz und Nabe bleiben voll, die Arme liegen auf beiden Seiten zurueck (0 = volle Breite)"
+            },
+            {
               "key": "speichen_r",
               "i18n": "spokes_round",
               "de": "Speichen-Rundung",

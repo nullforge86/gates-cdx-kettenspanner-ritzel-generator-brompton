@@ -41,6 +41,10 @@ def werte(p):
         'sinnvoll': sp.ist_sinnvoll(r_innen, r_aussen, p['speichen_n'], p['speichen_b']),
         'speichen': _listen(speichen),
         'flaeche': sp.flaeche(speichen['oeffnungen']),
+        'vertiefung': sp.vertiefung(p['breite'], p['speichen_dicke']),
+        'stufe': _listen(sp.stufen_profil(
+            p['breite'], sp.vertiefung(p['breite'], p['speichen_dicke']),
+            r_innen, r_aussen)),
     }
 
 

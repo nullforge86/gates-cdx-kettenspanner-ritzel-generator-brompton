@@ -65,6 +65,7 @@ const RANGES = {
   speichen_b:      [0, 20],
   speichen_schwung:[-60, 60],
   speichen_wand:   [0.5, 15],
+  speichen_dicke:  [0, 40],
   speichen_r:      [0, 10],
 
   // Spannrolle

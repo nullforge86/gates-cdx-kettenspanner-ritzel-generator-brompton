@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeVertices, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { csgOp, alsGeometrie, ADDITION, SUBTRACTION } from './csg.js';
-import { ringRadien, kontur } from './speichen.js';
+import { ringRadien, kontur, vertiefung, stufenProfil } from './speichen.js';
 import { radien, konturPunkte } from './zahnprofil.js';
 import { radien as rolleRadien, ringRadien as rolleRing,
          profil as rolleProfilSegmente, maengel } from './rolle.js';
@@ -82,7 +82,28 @@ export function speichenGeometrie(p, rKopf) {
   const { oeffnungen } = kontur(p.speichen_n, p.speichen_b, ri, ra,
                                 p.speichen_r, p.speichen_schwung);
   if (!oeffnungen.length) return null;
-  return speichenPrismen(oeffnungen, p.breite + 2);
+  const teile = speichenPrismen(oeffnungen, p.breite + 2);
+  // Zurückgesetzte Arme: je Stirnseite ein Drehkörper zwischen Nabenwand und
+  // Kranzwand. Der Querschnitt kommt aus speichen.js — mit Hohlkehle am
+  // Grund, damit die Stufe weich in Nabe und Kranz läuft.
+  const t = vertiefung(p.breite, p.speichen_dicke);
+  for (const umlauf of stufenProfil(p.breite, t, ri, ra)) {
+    const ecken = [];
+    for (const seg of umlauf) {
+      if (seg.typ === 'linie') { ecken.push(seg.p0); continue; }
+      const n = 10;                      // Punkte je Viertelkreis
+      for (let i = 0; i < n; i++) {
+        const a = seg.a0 + (seg.a1 - seg.a0) * (i / n);
+        ecken.push([seg.c[0] + seg.r * Math.cos(a), seg.c[1] + seg.r * Math.sin(a)]);
+      }
+    }
+    const prof = ecken.map(([r, z]) => new THREE.Vector2(r, z));
+    prof.push(prof[0].clone());          // Umlauf schließen
+    const geo = new THREE.LatheGeometry(prof, 96);
+    geo.rotateX(Math.PI / 2);            // Lathe dreht um Y → auf die Z-Achse
+    teile.push(geo);
+  }
+  return teile;
 }
 
 // Dieselben Durchbrüche für die Spannrolle: andere Radien, sonst nichts.

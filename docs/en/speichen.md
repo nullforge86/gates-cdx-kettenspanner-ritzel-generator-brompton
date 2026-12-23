@@ -12,7 +12,8 @@ Between hub and tooth rim sits a solid web across the full width. It is not need
 | `Spoke Width` | Width of one arm, measured across the spoke (default 4.5 mm). |
 | `Sweep (°)` | At 0° the spokes run straight outwards. Larger values bend the arms sideways. If the value does not fit the ring, it is reduced automatically. |
 | `Wall Thickness` | Material left standing at the tooth rim **and** at the hub (default 2.0 mm). Because the wall grows on both sides, every extra millimetre costs the free ring 2 mm, and beyond a certain thickness the web stays solid. The limits: 2.5 mm at 17 teeth, 3.0 mm at 18, 4.0 mm at 19. |
-| `Spoke Round` | Corner radius of the openings. It is drawn straight into the sketch, not added as a 3D fillet. |
+| `Spoke Thickness` | Thickness of the arms across the disc. At 0 the arms are as wide as the sprocket. A smaller value recesses them equally on both sides, rim and hub stay full width. The floor of the step blends into hub and rim with a cove, so no sharp edge remains there. The arms never get thinner than 2 mm. Printed flat, recessed arms hang in the air underneath and need supports. |
+| `Spoke Round` | Corner radius of the openings. It is drawn directly into the sketch, not added as a 3D fillet. At the rim it may be larger than the arm width, so narrow arms still blend softly into the rim. At the hub it is at most the arm width. |
 | `Edge Radius` | Rounds the edges of the openings on the end faces (0 = sharp). This field exists only in the FreeCAD panel. |
 
 ## When it pays off

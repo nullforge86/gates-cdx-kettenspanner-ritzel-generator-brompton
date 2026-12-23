@@ -12,6 +12,8 @@ import math
 MIN_RING = 5.0        # ab dieser freien Ringbreite [mm] lohnen sich Speichen
 MIN_OEFFNUNG = 3.0    # kleinste Bogenlaenge einer Oeffnung am Innenring [mm]
 MIN_ARM = 2.0         # duennster zulaessiger Arm [mm]
+MIN_DICKE = 2.0       # duennste axiale Armdicke [mm]
+MIN_VERTIEFUNG = 0.2  # flachere Stufen lohnen nicht [mm]
 
 
 # ── kleine Vektor-Helfer ──────────────────────────────────────────────────
@@ -100,6 +102,64 @@ def ring_radien(r_kopf, p):
     r_aussen = grenze - wand
     r_innen = max(float(p['nabe_d']), float(p['bohrung_d'])) / 2.0 + wand
     return r_innen, r_aussen
+
+
+def vertiefung(breite, dicke):
+    """Zurueckgesetzte Arme: Kranz und Nabe behalten die volle Breite, der
+    Ring dazwischen wird auf beiden Stirnseiten gleich tief abgesenkt.
+    Liefert die Tiefe je Seite [mm]; 0 heisst: keine Stufe."""
+    if not dicke > 0:
+        return 0.0
+    t = (breite - max(dicke, MIN_DICKE)) / 2.0
+    return t if t >= MIN_VERTIEFUNG else 0.0
+
+
+def kehl_radius(t, r_innen, r_aussen):
+    """Radius der Hohlkehle am Grund der Stufe: die Stufentiefe, hoechstens
+    knapp die halbe Ringbreite."""
+    return max(0.0, min(t, (r_aussen - r_innen) / 2.0 - 0.25))
+
+
+def _kehle(c, radius, a0, a1):
+    def auf(a):
+        return (c[0] + radius * math.cos(a), c[1] + radius * math.sin(a))
+    return {'typ': 'bogen', 'c': c, 'r': radius, 'a0': a0, 'a1': a1,
+            'p0': auf(a0), 'pm': auf((a0 + a1) / 2.0), 'p1': auf(a1)}
+
+
+def stufen_profil(breite, t, r_innen, r_aussen):
+    """Querschnitt der beiden Stufen in (r, z), je ein geschlossener Umlauf
+    gegen den Uhrzeigersinn: oben und unten. Der Grund laeuft mit einer
+    Hohlkehle in die Wand an Nabe und Kranz — ohne sie stuende dort eine
+    scharfe Kante. Jeder Umlauf reicht 1 mm ueber die Stirnflaeche hinaus.
+    Segmente wie in rolle_geometrie (Linie, Bogen mit Punkt 'pm')."""
+    ri, ra = r_innen, r_aussen
+    if not t > 0 or not ra > ri:
+        return []
+    k = kehl_radius(t, ri, ra)
+    H = math.pi / 2.0
+    rund = k > 0.01
+    zb, zo = breite / 2.0 - t, breite / 2.0 + 1.0
+
+    def li(p0, p1):
+        return {'typ': 'linie', 'p0': p0, 'p1': p1}
+
+    oben = [li((ri, zo), (ri, zb + k))]
+    if rund:
+        oben.append(_kehle((ri + k, zb + k), k, 2 * H, 3 * H))
+    oben.append(li((ri + k, zb), (ra - k, zb)))
+    if rund:
+        oben.append(_kehle((ra - k, zb + k), k, 3 * H, 4 * H))
+    oben += [li((ra, zb + k), (ra, zo)), li((ra, zo), (ri, zo))]
+
+    unten = [li((ri, -zb - k), (ri, -zo)), li((ri, -zo), (ra, -zo)),
+             li((ra, -zo), (ra, -zb - k))]
+    if rund:
+        unten.append(_kehle((ra - k, -zb - k), k, 0.0, H))
+    unten.append(li((ra - k, -zb), (ri + k, -zb)))
+    if rund:
+        unten.append(_kehle((ri + k, -zb - k), k, H, 2 * H))
+    return [oben, unten]
 
 
 def ist_sinnvoll(r_innen, r_aussen, anzahl, arm_b):
@@ -207,24 +267,42 @@ def kontur(anzahl, arm_b, r_innen, r_aussen, rundung, schwung_grad):
     if not ist_sinnvoll(r_innen, r_aussen, n, arm_b):
         return leer
     teilung = 2 * math.pi / n
-    grenze = min(float(rundung), (r_aussen - r_innen) / 3.0, float(arm_b))
+    # Zwei Radien: am Kranz (Speichenkopf) ist die Oeffnung breit, dort darf
+    # die Rundung groesser sein als der Arm breit ist — sonst wirken schmale
+    # Arme am Kopf eckig. An der Nabe ist es eng, dort bleibt der Deckel bei
+    # der Armbreite.
+    ring = r_aussen - r_innen
+    grenze_a = max(min(float(rundung), ring / 3.0,
+                       0.45 * (r_aussen * teilung - float(arm_b))), 0.0)
+    grenze_i = max(min(float(rundung), ring / 3.0, float(arm_b)), 0.0)
 
     for anteil in (1.0, 0.75, 0.5, 0.25, 0.0):
         schwung = math.radians(float(schwung_grad)) * anteil
-        for rc in (grenze, grenze * 0.6, grenze * 0.3, 0.0):
-            rc = max(rc, 0.0)
-            oeffnungen = _kontur_versuch(n, teilung, arm_b, r_innen, r_aussen,
-                                         rc, schwung)
-            if oeffnungen and _plausibel(oeffnungen, r_innen, r_aussen):
-                return {'oeffnungen': oeffnungen,
-                        'schwung': math.degrees(schwung), 'rundung': rc}
+        # Kopf und Nabe fallen getrennt zurueck: passt die Rundung an der
+        # engen Nabe nicht, soll der Kopf deswegen nicht eckig werden.
+        for f_a in (1.0, 0.6, 0.3, 0.0):
+            for f_i in (1.0, 0.6, 0.3, 0.0):
+                rc_a, rc_i = grenze_a * f_a, grenze_i * f_i
+                oeffnungen = _kontur_versuch(n, teilung, arm_b, r_innen,
+                                             r_aussen, rc_a, rc_i, schwung)
+                if oeffnungen and _plausibel(oeffnungen, r_innen, r_aussen):
+                    return {'oeffnungen': oeffnungen,
+                            'schwung': math.degrees(schwung), 'rundung': rc_a}
         if abs(schwung_grad) < 1e-4:
             break                      # radial: Schwung-Kaskade bringt nichts
     return leer
 
 
-def _kontur_versuch(n, teilung, arm_b, r_innen, r_aussen, rc, schwung):
-    """Ein Bauversuch mit festem Schwung und fester Verrundung."""
+def _vorwaerts(p0, p1, teilung):
+    """Laeuft der Randbogen p0->p1 gegen den Uhrzeigersinn und bleibt in
+    einer Teilung? Sonst haben sich die beiden Eckrundungen ueberholt."""
+    d = (_winkel(p1) - _winkel(p0)) % (2 * math.pi)
+    return 1e-6 < d < teilung
+
+
+def _kontur_versuch(n, teilung, arm_b, r_innen, r_aussen, rc_a, rc_i, schwung):
+    """Ein Bauversuch mit festem Schwung und festen Verrundungen
+    (rc_a am Kranz, rc_i an der Nabe)."""
     oeffnungen = []
     for k in range(n):
         a0 = teilung * k
@@ -233,29 +311,32 @@ def _kontur_versuch(n, teilung, arm_b, r_innen, r_aussen, rc, schwung):
                      arm_b, r_innen, r_aussen, schwung, a0)
         fb = _flanke(_arm(a1, r_innen, r_aussen, schwung), -1,
                      arm_b, r_innen, r_aussen, schwung, a1)
-        ecken = [_ecke(fa, r_aussen, True,  rc, _pol(r_aussen, a0 + schwung)),
-                 _ecke(fb, r_aussen, True,  rc, _pol(r_aussen, a1 + schwung)),
-                 _ecke(fb, r_innen,  False, rc, _pol(r_innen, a1)),
-                 _ecke(fa, r_innen,  False, rc, _pol(r_innen, a0))]
+        ecken = [_ecke(fa, r_aussen, True,  rc_a, _pol(r_aussen, a0 + schwung)),
+                 _ecke(fb, r_aussen, True,  rc_a, _pol(r_aussen, a1 + schwung)),
+                 _ecke(fb, r_innen,  False, rc_i, _pol(r_innen, a1)),
+                 _ecke(fa, r_innen,  False, rc_i, _pol(r_innen, a0))]
         if any(e[0] is None for e in ecken):
             return []
         (a_out_f, a_out_r, a_out_m) = ecken[0]
         (b_out_f, b_out_r, b_out_m) = ecken[1]
         (b_in_f,  b_in_r,  b_in_m)  = ecken[2]
         (a_in_f,  a_in_r,  a_in_m)  = ecken[3]
+        if not (_vorwaerts(a_out_r, b_out_r, teilung)
+                and _vorwaerts(a_in_r, b_in_r, teilung)):
+            return []
 
         seg = [_flanken_segment(fa, a_in_f, a_out_f)]          # Flanke A nach aussen
         if a_out_m:
-            seg.append(_bogen(a_out_m, rc, a_out_f, a_out_r))
+            seg.append(_bogen(a_out_m, rc_a, a_out_f, a_out_r))
         seg.append(_bogen((0.0, 0.0), r_aussen, a_out_r, b_out_r))
         if b_out_m:
-            seg.append(_bogen(b_out_m, rc, b_out_r, b_out_f))
+            seg.append(_bogen(b_out_m, rc_a, b_out_r, b_out_f))
         seg.append(_flanken_segment(fb, b_out_f, b_in_f))      # Flanke B nach innen
         if b_in_m:
-            seg.append(_bogen(b_in_m, rc, b_in_f, b_in_r))
+            seg.append(_bogen(b_in_m, rc_i, b_in_f, b_in_r))
         seg.append(_bogen((0.0, 0.0), r_innen, b_in_r, a_in_r))
         if a_in_m:
-            seg.append(_bogen(a_in_m, rc, a_in_r, a_in_f))
+            seg.append(_bogen(a_in_m, rc_i, a_in_r, a_in_f))
         oeffnungen.append(seg)
     return oeffnungen
 

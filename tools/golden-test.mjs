@@ -39,7 +39,7 @@ const { DEFAULTS, ZAEHNE_MIN, ZAEHNE_MAX, defaults } =
   await import('../web/js/fields.js');
 
 import { radien, konturPunkte } from '../web/js/zahnprofil.js';
-import { ringRadien, kontur, flaeche, istSinnvoll } from '../web/js/speichen.js';
+import { ringRadien, kontur, flaeche, istSinnvoll, vertiefung, stufenProfil } from '../web/js/speichen.js';
 import { radien as rolleRadien, ringRadien as rolleRing, profil,
          maengel, kantenRadius, vollVolumen } from '../web/js/rolle.js';
 
@@ -70,6 +70,9 @@ const VARIANTEN = [
   ['Speichen ohne Mulden',     { zaehne: 18, speichen_n: 5, tasche_b: 0 }],
   ['Speichen, Mulde gerade',   { zaehne: 18, speichen_n: 3, mulde_winkel: 0 }],
   ['Speichen, dicke Nabe',     { zaehne: 18, speichen_n: 5, nabe_d: 26, bohrung_d: 20 }],
+  ['Arme zurueckgesetzt',      { zaehne: 19, speichen_n: 12, speichen_b: 2.0, speichen_schwung: 45, speichen_dicke: 6 }],
+  ['Armdicke unter Minimum',   { zaehne: 19, speichen_n: 5, speichen_dicke: 0.5 }],
+  ['Armdicke ueber Breite',    { zaehne: 19, speichen_n: 5, speichen_dicke: 40 }],
   ['Ring zu schmal (leer)',    { zaehne: 14, speichen_n: 5 }],
   ['Speichenzahl 0 (aus)',     { zaehne: 18, speichen_n: 0 }],
   // Das Web-Formular laesst krumme Speichenzahlen zu (Schrittweite 1 begrenzt
@@ -118,6 +121,8 @@ function jsWerte(p) {
     sinnvoll: istSinnvoll(ri, ra, p.speichen_n, p.speichen_b),
     speichen,
     flaeche: flaeche(speichen.oeffnungen),
+    vertiefung: vertiefung(p.breite, p.speichen_dicke),
+    stufe: stufenProfil(p.breite, vertiefung(p.breite, p.speichen_dicke), ri, ra),
   };
 }
 

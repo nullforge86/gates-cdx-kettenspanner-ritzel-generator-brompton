@@ -336,7 +336,8 @@ class ZahnradVollGenerator:
                 'bohrung_d', 'nabe_d', 'nabe_l', 'lager_d', 'lager_t',
                 'fuehrung_w', 'fuehrung_d',
                 'speichen_n', 'speichen_b', 'speichen_schwung',
-                'speichen_wand', 'speichen_r', 'speichen_kante'))
+                'speichen_wand', 'speichen_r', 'speichen_kante',
+                'speichen_dicke'))
 
             # 3. Zahnkörper aufpolstern (symmetrisch zur XY-Ebene)
             #    Hinweis: KEIN recompute je Feature — sonst verschachteln sich
@@ -748,6 +749,38 @@ class ZahnradVollGenerator:
         pocket.SideType = 'Symmetric'      # in beide Richtungen durch
         sk.Visibility = False
         self._speichen_ring = (r_innen, r_aussen)
+
+        # Zurückgesetzte Arme: Kranz und Nabe bleiben voll breit, der Ring
+        # dazwischen wird auf beiden Stirnseiten gleich tief abgesenkt.
+        tiefe = speichen_geometrie.vertiefung(
+            params['breite'], params.get('speichen_dicke', 0.0))
+        umlaeufe = speichen_geometrie.stufen_profil(
+            params['breite'], tiefe, r_innen, r_aussen)
+        if umlaeufe:
+            # Querschnitt (r, z) in der XZ-Ebene, als Nut um die Z-Achse
+            # gedreht. Der Grund läuft mit einer Hohlkehle in Nabe und Kranz.
+            stufe_sk = body.newObject('Sketcher::SketchObject',
+                                      'SpeichenStufeSketch')
+            stufe_sk.AttachmentSupport = [
+                (self._origin_feature(body, 'XZ_Plane'), '')]
+            stufe_sk.MapMode = 'FlatFace'
+            for umlauf in umlaeufe:
+                for seg in umlauf:
+                    if seg['typ'] == 'linie':
+                        stufe_sk.addGeometry(Part.LineSegment(
+                            App.Vector(seg['p0'][0], seg['p0'][1], 0),
+                            App.Vector(seg['p1'][0], seg['p1'][1], 0)), False)
+                        continue
+                    stufe_sk.addGeometry(Part.ArcOfCircle(
+                        Part.Circle(App.Vector(seg['c'][0], seg['c'][1], 0),
+                                    normal, seg['r']),
+                        seg['a0'], seg['a1']), False)
+            stufe_sk.Visibility = False
+
+            nut = body.newObject('PartDesign::Groove', 'SpeichenStufe')
+            nut.Profile = stufe_sk
+            nut.ReferenceAxis = (stufe_sk, ['V_Axis'])
+            nut.Angle = 360.0
 
     def _add_speichen_verrundung(self, doc, body, breite, radius):
         """Verrundet die Mündungskanten der Speichen-Durchbrüche an beiden

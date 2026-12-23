@@ -7,6 +7,8 @@
 export const MIN_RING = 5.0;       // freie Ringbreite [mm], ab der gebaut wird
 export const MIN_OEFFNUNG = 3.0;   // kleinste Bogenlänge am Innenring [mm]
 export const MIN_ARM = 2.0;        // dünnster zulässiger Arm [mm]
+export const MIN_DICKE = 2.0;      // dünnste axiale Armdicke [mm]
+export const MIN_VERTIEFUNG = 0.2; // flachere Stufen lohnen nicht [mm]
 
 const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
@@ -62,6 +64,50 @@ export function ringRadien(rKopf, p) {
   }
   const wand = p.speichen_wand;          // gilt außen (Kranz) wie innen (Nabe)
   return { ri: Math.max(p.nabe_d, p.bohrung_d) / 2 + wand, ra: grenze - wand };
+}
+
+// Zurückgesetzte Arme: Kranz und Nabe behalten die volle Breite, der Ring
+// dazwischen wird auf beiden Stirnseiten gleich tief abgesenkt. Liefert die
+// Tiefe je Seite [mm]; 0 heißt: keine Stufe, die Arme bleiben voll breit.
+export function vertiefung(breite, dicke) {
+  if (!(dicke > 0)) return 0;
+  const t = (breite - Math.max(dicke, MIN_DICKE)) / 2;
+  return t >= MIN_VERTIEFUNG ? t : 0;
+}
+
+// Querschnitt der beiden Stufen in (r, z), je ein geschlossener Umlauf gegen
+// den Uhrzeigersinn: oben und unten. Der Grund läuft mit einer Hohlkehle in
+// die Wand an Nabe und Kranz — ohne sie stünde dort eine scharfe Kante. Der
+// Kehlradius ist die Stufentiefe, höchstens knapp die halbe Ringbreite.
+// Jeder Umlauf reicht 1 mm über die Stirnfläche hinaus, damit der Schnitt
+// sauber austritt. Segmente wie in rolle.js (Linie, Bogen mit Punkt `pm`).
+export function kehlRadius(t, ri, ra) {
+  return Math.max(0, Math.min(t, (ra - ri) / 2 - 0.25));
+}
+
+function kehle(c, radius, a0, a1) {
+  const auf = (a) => [c[0] + radius * Math.cos(a), c[1] + radius * Math.sin(a)];
+  return { typ: 'bogen', c, r: radius, a0, a1,
+           p0: auf(a0), pm: auf((a0 + a1) / 2), p1: auf(a1) };
+}
+
+export function stufenProfil(breite, t, ri, ra) {
+  if (!(t > 0) || !(ra > ri)) return [];
+  const k = kehlRadius(t, ri, ra), H = Math.PI / 2;
+  const rund = k > 0.01;
+  const zb = breite / 2 - t, zo = breite / 2 + 1;
+  const oben = [linie([ri, zo], [ri, zb + k])];
+  if (rund) oben.push(kehle([ri + k, zb + k], k, 2 * H, 3 * H));
+  oben.push(linie([ri + k, zb], [ra - k, zb]));
+  if (rund) oben.push(kehle([ra - k, zb + k], k, 3 * H, 4 * H));
+  oben.push(linie([ra, zb + k], [ra, zo]), linie([ra, zo], [ri, zo]));
+
+  const unten = [linie([ri, -zb - k], [ri, -zo]), linie([ri, -zo], [ra, -zo]),
+                 linie([ra, -zo], [ra, -zb - k])];
+  if (rund) unten.push(kehle([ra - k, -zb - k], k, 0, H));
+  unten.push(linie([ra - k, -zb], [ri + k, -zb]));
+  if (rund) unten.push(kehle([ri + k, -zb - k], k, H, 2 * H));
+  return [oben, unten];
 }
 
 export function istSinnvoll(ri, ra, anzahl, armB) {
@@ -134,45 +180,63 @@ export function kontur(anzahl, armB, ri, ra, rundung, schwungGrad) {
   const leer = { oeffnungen: [], schwung: 0, rundung: 0 };
   if (!istSinnvoll(ri, ra, n, armB)) return leer;
   const teilung = 2 * Math.PI / n;
-  const grenze = Math.min(rundung, (ra - ri) / 3, armB);
+  // Zwei Radien: am Kranz (Speichenkopf) ist die Öffnung breit, dort darf
+  // die Rundung größer sein als der Arm breit ist — sonst wirken schmale
+  // Arme am Kopf eckig. An der Nabe ist es eng, dort deckelt die Armbreite.
+  const ring = ra - ri;
+  const grenzeA = Math.max(Math.min(rundung, ring / 3, 0.45 * (ra * teilung - armB)), 0);
+  const grenzeI = Math.max(Math.min(rundung, ring / 3, armB), 0);
 
   for (const anteil of [1, 0.75, 0.5, 0.25, 0]) {
     const schwung = schwungGrad * Math.PI / 180 * anteil;
-    for (const roh of [grenze, grenze * 0.6, grenze * 0.3, 0]) {
-      const rc = Math.max(roh, 0);
-      const oeffnungen = versuch(n, teilung, armB, ri, ra, rc, schwung);
-      if (oeffnungen.length && plausibel(oeffnungen, ri, ra))
-        return { oeffnungen, schwung: schwung * 180 / Math.PI, rundung: rc };
+    // Kopf und Nabe fallen getrennt zurück: passt die Rundung an der engen
+    // Nabe nicht, soll der Kopf deswegen nicht eckig werden.
+    for (const fA of [1, 0.6, 0.3, 0]) {
+      for (const fI of [1, 0.6, 0.3, 0]) {
+        const rcA = grenzeA * fA, rcI = grenzeI * fI;
+        const oeffnungen = versuch(n, teilung, armB, ri, ra, rcA, rcI, schwung);
+        if (oeffnungen.length && plausibel(oeffnungen, ri, ra))
+          return { oeffnungen, schwung: schwung * 180 / Math.PI, rundung: rcA };
+      }
     }
     if (Math.abs(schwungGrad) < 1e-4) break;   // radial: Kaskade bringt nichts
   }
   return leer;
 }
 
-function versuch(n, teilung, armB, ri, ra, rc, schwung) {
+// Läuft der Randbogen p0->p1 gegen den Uhrzeigersinn und bleibt in einer
+// Teilung? Sonst haben sich die beiden Eckrundungen überholt.
+function vorwaerts(p0, p1, teilung) {
+  const zwei = 2 * Math.PI;
+  const d = (((winkel(p1) - winkel(p0)) % zwei) + zwei) % zwei;
+  return d > 1e-6 && d < teilung;
+}
+
+function versuch(n, teilung, armB, ri, ra, rcA, rcI, schwung) {
   const oeffnungen = [];
   for (let k = 0; k < n; k++) {
     const a0 = teilung * k, a1 = a0 + teilung;
     const fa = flanke(arm(a0, ri, ra, schwung), +1, armB, ri, ra, schwung, a0);
     const fb = flanke(arm(a1, ri, ra, schwung), -1, armB, ri, ra, schwung, a1);
     const ecken = [
-      ecke(fa, ra, true,  rc, pol(ra, a0 + schwung)),
-      ecke(fb, ra, true,  rc, pol(ra, a1 + schwung)),
-      ecke(fb, ri, false, rc, pol(ri, a1)),
-      ecke(fa, ri, false, rc, pol(ri, a0)),
+      ecke(fa, ra, true,  rcA, pol(ra, a0 + schwung)),
+      ecke(fb, ra, true,  rcA, pol(ra, a1 + schwung)),
+      ecke(fb, ri, false, rcI, pol(ri, a1)),
+      ecke(fa, ri, false, rcI, pol(ri, a0)),
     ];
     if (ecken.some(e => e[0] === null)) return [];
     const [[aOutF, aOutR, aOutM], [bOutF, bOutR, bOutM],
            [bInF, bInR, bInM], [aInF, aInR, aInM]] = ecken;
+    if (!vorwaerts(aOutR, bOutR, teilung) || !vorwaerts(aInR, bInR, teilung)) return [];
 
     const seg = [flankenSegment(fa, aInF, aOutF)];      // Flanke A nach außen
-    if (aOutM) seg.push(bogen(aOutM, rc, aOutF, aOutR));
+    if (aOutM) seg.push(bogen(aOutM, rcA, aOutF, aOutR));
     seg.push(bogen([0, 0], ra, aOutR, bOutR));
-    if (bOutM) seg.push(bogen(bOutM, rc, bOutR, bOutF));
+    if (bOutM) seg.push(bogen(bOutM, rcA, bOutR, bOutF));
     seg.push(flankenSegment(fb, bOutF, bInF));          // Flanke B nach innen
-    if (bInM) seg.push(bogen(bInM, rc, bInF, bInR));
+    if (bInM) seg.push(bogen(bInM, rcI, bInF, bInR));
     seg.push(bogen([0, 0], ri, bInR, aInR));
-    if (aInM) seg.push(bogen(aInM, rc, aInR, aInF));
+    if (aInM) seg.push(bogen(aInM, rcI, aInR, aInF));
     oeffnungen.push(seg);
   }
   return oeffnungen;
