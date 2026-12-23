@@ -306,6 +306,10 @@ a.btn.primary, #stlbtn {
   .row input { padding: 8px 10px; font-size: 16px; }
   .spinbtn { width: 36px; flex-basis: 36px; font-size: 20px; }
   legend { font-size: 15px; }
+  /* Am Handy ohne Rahmen: auf dem schmalen Bildschirm wirkt der Kasten um
+     jeden Abschnitt eng, und die Polsterung kostet Breite für die Felder.
+     Der Titel über dem Abschnitt bleibt und gliedert allein. */
+  fieldset { border: none; border-radius: 0; padding: 0; margin-top: 44px; }
   button, a.btn { padding: 12px; font-size: 16px; }
   #overlaynote { display: none; }
 }
