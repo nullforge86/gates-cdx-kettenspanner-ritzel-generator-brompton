@@ -74,20 +74,13 @@ export function muldenGeometrie(p, rKopf) {
   return teile;      // Liste: csgOp vereinigt sie selbst
 }
 
-// Speichen-Durchbrüche — Kontur aus speichen.js, identisch zum Generator
-// (_add_speichen). Ein Schneidkörper über die volle Breite je Öffnung.
-export function speichenGeometrie(p, rKopf) {
-  if (!(p.speichen_n >= 3) || !(p.speichen_b > 0)) return null;
-  const { ri, ra } = ringRadien(rKopf, p);
-  const { oeffnungen } = kontur(p.speichen_n, p.speichen_b, ri, ra,
-                                p.speichen_r, p.speichen_schwung);
-  if (!oeffnungen.length) return null;
-  const teile = speichenPrismen(oeffnungen, p.breite + 2);
-  // Zurückgesetzte Arme: je Stirnseite ein Drehkörper zwischen Nabenwand und
-  // Kranzwand. Der Querschnitt kommt aus speichen.js — mit Hohlkehle am
-  // Grund, damit die Stufe weich in Nabe und Kranz läuft.
-  const t = vertiefung(p.breite, p.speichen_dicke);
-  for (const umlauf of stufenProfil(p.breite, t, ri, ra)) {
+// Zurückgesetzte Arme: je Stirnseite ein Drehkörper zwischen Nabenwand und
+// Kranzwand. Der Querschnitt kommt aus speichen.js — mit Hohlkehle am Grund,
+// damit die Stufe weich in Nabe und Kranz läuft. Ritzel und Rolle teilen ihn.
+function stufenKoerper(breite, dicke, ri, ra) {
+  const teile = [];
+  const t = vertiefung(breite, dicke);
+  for (const umlauf of stufenProfil(breite, t, ri, ra)) {
     const ecken = [];
     for (const seg of umlauf) {
       if (seg.typ === 'linie') { ecken.push(seg.p0); continue; }
@@ -106,14 +99,30 @@ export function speichenGeometrie(p, rKopf) {
   return teile;
 }
 
-// Dieselben Durchbrüche für die Spannrolle: andere Radien, sonst nichts.
-// Die Rolle kennt keinen Schwung — ihre Arme laufen radial.
+// Speichen-Durchbrüche — Kontur aus speichen.js, identisch zum Generator
+// (_add_speichen). Ein Schneidkörper über die volle Breite je Öffnung.
+export function speichenGeometrie(p, rKopf) {
+  if (!(p.speichen_n >= 3) || !(p.speichen_b > 0)) return null;
+  const { ri, ra } = ringRadien(rKopf, p);
+  const { oeffnungen } = kontur(p.speichen_n, p.speichen_b, ri, ra,
+                                p.speichen_r, p.speichen_schwung);
+  if (!oeffnungen.length) return null;
+  const teile = speichenPrismen(oeffnungen, p.breite + 2);
+  teile.push(...stufenKoerper(p.breite, p.speichen_dicke, ri, ra));
+  return teile;
+}
+
+// Dieselben Durchbrüche für die Spannrolle: andere Radien, sonst nichts —
+// auch Schwung und zurückgesetzte Arme laufen über dieselben Formeln.
 export function rolleSpeichen(p) {
   if (!(p.speichen_n >= 3) || !(p.speichen_b > 0)) return null;
   const { ri, ra } = rolleRing(p);
-  const { oeffnungen } = kontur(p.speichen_n, p.speichen_b, ri, ra, p.speichen_r, 0);
+  const { oeffnungen } = kontur(p.speichen_n, p.speichen_b, ri, ra,
+                                p.speichen_r, p.speichen_schwung || 0);
   if (!oeffnungen.length) return null;
-  return speichenPrismen(oeffnungen, p.rolle_b + 2);
+  const teile = speichenPrismen(oeffnungen, p.rolle_b + 2);
+  teile.push(...stufenKoerper(p.rolle_b, p.speichen_dicke, ri, ra));
+  return teile;
 }
 
 // `speichen_kante` bleibt hier bewusst aussen vor: die Vorschau zeigt die

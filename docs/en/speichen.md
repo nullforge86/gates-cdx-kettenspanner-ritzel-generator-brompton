@@ -31,7 +31,7 @@ With the default values the threshold is 17 teeth:
 
 If you want spokes on smaller sprockets, reduce `Depth at web` or `Pocket angle` first.
 
-The idler roller has no teeth and no pockets. It comes with 5 spokes switched on by default.
+The idler roller has no teeth and no pockets. It comes with 5 spokes switched on by default. `Sweep (°)` and `Spoke Thickness` work for it just as for the sprocket; the wall thickness follows from `Hub Ø` and the tread thickness.
 
 ## Spokes and STEP
 

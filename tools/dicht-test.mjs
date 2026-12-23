@@ -49,6 +49,7 @@ export async function lauf() {
   faelle.push(['Ritzel ohne Führung (Breite 0)', () => buildMeshes({ ...defaults(), fuehrung_w: 0 }, mat).g.children[0].geometry]);
   for (const z of [12, 16, 19]) faelle.push([\`Bügel z\${z}\`, () => buegelGeometrie({ ...defaults(), zaehne: z })]);
   faelle.push(['Rolle', () => rolleMeshes(defaults('rolle'), mat).g.children[0].geometry]);
+  faelle.push(['Rolle, Arme geschwungen und zurückgesetzt', () => rolleMeshes({ ...defaults('rolle'), speichen_n: 9, speichen_b: 2, speichen_schwung: 30, speichen_r: 3, speichen_dicke: 5 }, mat).g.children[0].geometry]);
   faelle.push(['Rolle, 6 Speichen', () => rolleMeshes({ ...defaults('rolle'), speichen_n: 6 }, mat).g.children[0].geometry]);
   return faelle.map(([name, bau]) => [name, fehlerKanten(bau())]);
 }

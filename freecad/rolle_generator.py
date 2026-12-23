@@ -66,7 +66,7 @@ def _speichen_schnitt(params):
     r_innen, r_aussen = rolle_geometrie.ring_radien(params)
     ergebnis = speichen_geometrie.kontur(
         n, params['speichen_b'], r_innen, r_aussen,
-        params.get('speichen_r', 0.0), 0.0)      # die Rolle laeuft radial
+        params.get('speichen_r', 0.0), params.get('speichen_schwung', 0.0))
     oeffnungen = ergebnis['oeffnungen']
     if not oeffnungen:
         print("Rolle: freier Ring nur %.1f mm (noetig %.0f mm) — Steg bleibt voll."
@@ -105,7 +105,24 @@ def _speichen_schnitt(params):
     for weiterer in prismen[1:]:
         schnitt = schnitt.fuse(weiterer)
     schnitt.translate(App.Vector(0, 0, -tiefe / 2.0))
+
+    # Zurueckgesetzte Arme: je Stirnseite ein Drehkoerper mit Hohlkehle am
+    # Grund — derselbe Querschnitt wie beim Ritzel und in der Web-Vorschau.
+    for umlauf in _stufen_umlaeufe(params, r_innen, r_aussen):
+        wire = Part.Wire([_kante(seg) for seg in umlauf])
+        ring = Part.Face(wire).revolve(
+            App.Vector(0, 0, 0), App.Vector(0, 0, 1), 360)
+        schnitt = schnitt.fuse(ring)
     return schnitt
+
+
+def _stufen_umlaeufe(params, r_innen, r_aussen):
+    """Querschnitte der beiden Stufen (oben, unten) — leer, wenn die Arme
+    die volle Breite behalten."""
+    tiefe = speichen_geometrie.vertiefung(
+        params['rolle_b'], params.get('speichen_dicke', 0.0))
+    return speichen_geometrie.stufen_profil(
+        params['rolle_b'], tiefe, r_innen, r_aussen)
 
 
 def _speichen_kanten_runden(koerper, params):
@@ -239,7 +256,7 @@ def _pd_speichen(body, params):
     r_innen, r_aussen = rolle_geometrie.ring_radien(params)
     ergebnis = speichen_geometrie.kontur(
         n, params['speichen_b'], r_innen, r_aussen,
-        params.get('speichen_r', 0.0), 0.0)      # die Rolle laeuft radial
+        params.get('speichen_r', 0.0), params.get('speichen_schwung', 0.0))
     oeffnungen = ergebnis['oeffnungen']
     if not oeffnungen:
         print("Rolle: freier Ring nur %.1f mm (noetig %.0f mm) — Steg bleibt voll."
@@ -270,6 +287,30 @@ def _pd_speichen(body, params):
     pocket.Profile = sk
     pocket.Type = 'ThroughAll'
     pocket.SideType = 'Symmetric'          # in beide Richtungen durch
+
+    # Zurueckgesetzte Arme: Querschnitt in der XZ-Ebene, als Nut um die
+    # Z-Achse gedreht (wie beim Ritzel).
+    umlaeufe = _stufen_umlaeufe(params, r_innen, r_aussen)
+    if umlaeufe:
+        stufe = body.newObject('Sketcher::SketchObject', 'RolleStufeSketch')
+        stufe.AttachmentSupport = [(_origin_feature(body, 'XZ_Plane'), '')]
+        stufe.MapMode = 'FlatFace'
+        for umlauf in umlaeufe:
+            for seg in umlauf:
+                if seg['typ'] == 'linie':
+                    stufe.addGeometry(Part.LineSegment(
+                        App.Vector(seg['p0'][0], seg['p0'][1], 0),
+                        App.Vector(seg['p1'][0], seg['p1'][1], 0)), False)
+                    continue
+                stufe.addGeometry(Part.ArcOfCircle(
+                    Part.Circle(App.Vector(seg['c'][0], seg['c'][1], 0),
+                                normal, seg['r']),
+                    seg['a0'], seg['a1']), False)
+        stufe.Visibility = False
+        nut = body.newObject('PartDesign::Groove', 'RolleStufe')
+        nut.Profile = stufe
+        nut.ReferenceAxis = (stufe, ['V_Axis'])
+        nut.Angle = 360.0
     return (r_innen, r_aussen)
 
 

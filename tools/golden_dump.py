@@ -55,7 +55,7 @@ def rollen_werte(p):
     r = ro.radien(p)
     r_innen, r_aussen = ro.ring_radien(p)
     speichen = sp.kontur(p['speichen_n'], p['speichen_b'], r_innen, r_aussen,
-                         p['speichen_r'], 0.0)
+                         p['speichen_r'], p['speichen_schwung'])
     return {
         'radien': [r['r_aussen'], r['r_kranz_innen'], r['r_nabe'],
                    r['r_bohrung'], r['r_lager']],
@@ -63,6 +63,9 @@ def rollen_werte(p):
         'sinnvoll': sp.ist_sinnvoll(r_innen, r_aussen, p['speichen_n'], p['speichen_b']),
         'speichen': _listen(speichen),
         'flaeche': sp.flaeche(speichen['oeffnungen']),
+        'stufe': _listen(sp.stufen_profil(
+            p['rolle_b'], sp.vertiefung(p['rolle_b'], p['speichen_dicke']),
+            r_innen, r_aussen)),
         'profil': _listen(ro.profil(p)),
         'maengel': ro.maengel(p),
         'kante': ro.kanten_radius(p),

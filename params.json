@@ -355,6 +355,23 @@
               "kommentar": "Armbreite quer zur Speiche"
             },
             {
+              "key": "speichen_schwung",
+              "i18n": "spokes_sweep",
+              "de": "Schwung (°)",
+              "standard": 0.0,
+              "schritt": 1,
+              "kommentar": "0 = gerade, sonst gebogen"
+            },
+            {
+              "key": "speichen_dicke",
+              "i18n": "spokes_thick",
+              "de": "Speichen-Dicke",
+              "standard": 0.0,
+              "schritt": 0.5,
+              "zusatz": "0 = volle Breite",
+              "kommentar": "axiale Dicke der Arme; Kranz und Nabe bleiben voll, die Arme liegen auf beiden Seiten zurueck (0 = volle Breite)"
+            },
+            {
               "key": "speichen_r",
               "i18n": "spokes_round",
               "de": "Speichen-Rundung",

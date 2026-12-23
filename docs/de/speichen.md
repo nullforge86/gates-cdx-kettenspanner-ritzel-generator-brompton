@@ -31,7 +31,7 @@ Mit den Standardwerten liegt die Grenze bei 17 Zähnen:
 
 Wer auch bei kleineren Ritzeln Speichen möchte, muss vorher `Tiefe am Steg` oder `Mulden-Winkel` verkleinern.
 
-Die Spannrolle hat keinen Zahnkranz und keine Mulden. Bei ihr sind standardmäßig 5 Speichen eingeschaltet.
+Die Spannrolle hat keinen Zahnkranz und keine Mulden. Bei ihr sind standardmäßig 5 Speichen eingeschaltet. `Schwung (°)` und `Speichen-Dicke` gibt es bei ihr genauso wie beim Ritzel, die Wandstärke ergibt sich aus `Nabe Ø` und `Dicke der Lauffläche`.
 
 ## Speichen und STEP
 

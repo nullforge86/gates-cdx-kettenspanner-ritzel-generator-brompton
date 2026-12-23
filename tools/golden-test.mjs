@@ -92,6 +92,7 @@ const ROLLEN_VARIANTEN = [
   ['Standardwerte',            {}],
   ['ohne Speichen',            { speichen_n: 0 }],
   ['acht schmale Speichen',    { speichen_n: 8, speichen_b: 2.5 }],
+  ['Arme geschwungen, zurueck', { speichen_n: 9, speichen_b: 2.0, speichen_schwung: 30, speichen_r: 3, speichen_dicke: 5 }],
   ['drei breite Speichen',     { speichen_n: 3, speichen_b: 7.0 }],
   ['kleine Rolle (Ø30)',       { rolle_d: 30 }],              // Ring zu schmal
   ['grosse Rolle (Ø52)',       { rolle_d: 52, speichen_n: 6 }],
@@ -129,13 +130,14 @@ function jsWerte(p) {
 function jsRollenWerte(p) {
   const r = rolleRadien(p);
   const { ri, ra } = rolleRing(p);
-  const speichen = kontur(p.speichen_n, p.speichen_b, ri, ra, p.speichen_r, 0);
+  const speichen = kontur(p.speichen_n, p.speichen_b, ri, ra, p.speichen_r, p.speichen_schwung);
   return {
     radien: [r.rAussen, r.rKranzInnen, r.rNabe, r.rBohrung, r.rLager],
     ring: [ri, ra],
     sinnvoll: istSinnvoll(ri, ra, p.speichen_n, p.speichen_b),
     speichen,
     flaeche: flaeche(speichen.oeffnungen),
+    stufe: stufenProfil(p.rolle_b, vertiefung(p.rolle_b, p.speichen_dicke), ri, ra),
     profil: profil(p),
     maengel: maengel(p),
     kante: kantenRadius(p),
