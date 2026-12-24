@@ -23,7 +23,7 @@ One code base, four versions. To keep them apart, each version has its own folde
 | `freecad/zahnrad_generator.py` | Geometry: tooth-profile sketch and building the 3D solid. |
 | `freecad/zahnprofil.py`, `speichen_geometrie.py` | Contour maths, without importing FreeCAD. |
 | `freecad/zeichnung.py` | Technical drawing: views, section and dimensions taken from the CAD body. |
-| `freecad/zeichnung_blatt.py`, `zeichnung_export.py` | Placing and checking the dimensions, output as SVG, PDF and DXF. No FreeCAD import. |
+| `freecad/zeichnung_blatt.py`, `zeichnung_export.py`, `zeichnung_sprache.py` | Placing and checking the dimensions, output as SVG, PDF and DXF, English texts. No FreeCAD import. |
 | `freecad/build_zeichnung.py` | Creates the drawing without a user interface. Used by the Linux app. |
 | `freecad/build_headless.py` | Builds STEP and STL without a GUI. Used by the release series in GitHub Actions and by the Linux app's STEP build. |
 | `worker/` | STEP relay (Cloudflare Worker) for cloud builds with custom values. Currently not running. |

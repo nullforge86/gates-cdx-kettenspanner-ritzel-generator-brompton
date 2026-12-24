@@ -246,6 +246,7 @@ class App(Gtk.Window):
 
         self.baue_kopfzeile()
         self.baue_inhalt()
+        self.connect('key-press-event', self.taste)
         self.show_all()
         self.stack.set_visible_child_name('gen')
         self.web.load_uri(f'http://127.0.0.1:{port}/')
@@ -477,11 +478,18 @@ class App(Gtk.Window):
             if name == 'print':
                 self.druck_laden()
             else:                         # zeichnet neu, wenn sich Werte geändert haben
-                js(self.web, JS_PARAMS, self.zeichnung.zeige)
+                self.zeichnung_lesen()
             return
         self.stack.set_visible_child_name('gen')
         self.hinweis_btn.set_sensitive(True)
         self.teil_oeffnen(name)
+
+    def taste(self, _, ereignis):
+        """Esc führt aus Zeichnung und Druck-Empfehlungen zurück zum Formular."""
+        if ereignis.keyval == Gdk.KEY_Escape and self.bauteil in ('zeichnung', 'print'):
+            self.reiter[self.teil].set_active(True)
+            return True
+        return False
 
     def teil_oeffnen(self, name):
         self.teil = name
@@ -489,10 +497,14 @@ class App(Gtk.Window):
         js(self.web, f"(function(){{document.getElementById('{web_id}').click(); return '';}})()",
            lambda _: self.formular_lesen())
 
+    def zeichnung_lesen(self):
+        """Werte aus dem Formular holen und zeichnen, falls nötig."""
+        js(self.web, JS_PARAMS, self.zeichnung.zeige)
+
     def zeichnung_teil(self, name):
         """Im Reiter Technische Zeichnung wurde Ritzel oder Spannrolle gewählt."""
         self.teil_oeffnen(name)
-        js(self.web, JS_PARAMS, self.zeichnung.zeige)
+        self.zeichnung_lesen()
 
     def sprache_wechseln(self, *_):
         js(self.web, "(function(){document.getElementById('lang-toggle').click(); return '';})()",
@@ -649,11 +661,16 @@ class App(Gtk.Window):
             return
         js(self.web, JS_PARAMS, self.lokal_starten)
 
-    def freecad_starten(self, params, skript='build_headless.py', vorsatz='step-'):
-        """Startet ein Bau-Skript in einem eigenen Arbeitsordner."""
+    def freecad_starten(self, params, skript='build_headless.py', vorsatz='step-', koerper=None):
+        """Startet ein Bau-Skript in einem eigenen Arbeitsordner. koerper =
+        fertiger CAD-Körper, der nur noch gezeichnet werden soll."""
         arbeit = step_lokal.bereite_arbeit(
             self.freecad_quellen, os.path.join(GLib.get_user_cache_dir(), 'ritzel-generator'), vorsatz)
-        argv, env = step_lokal.befehl(self.freecad, arbeit, params, skript)
+        mehr = {}
+        if koerper and os.path.isfile(koerper):
+            mehr['KOERPER'] = os.path.join(arbeit, 'koerper.brep')
+            shutil.copyfile(koerper, mehr['KOERPER'])
+        argv, env = step_lokal.befehl(self.freecad, arbeit, params, skript, mehr)
         launcher = Gio.SubprocessLauncher.new(
             Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_MERGE)
         # stdin leer: freecadcmd soll nach dem Skript nicht auf Eingaben warten.

@@ -12,6 +12,8 @@
 
 import math
 
+import zeichnung_sprache
+
 SCHRIFT = 3.5           # Hoehe der Masszahlen [mm]
 PFEIL = 3.0             # Laenge der Masspfeile
 PFEIL_B = 1.0           # Breite der Masspfeile
@@ -41,7 +43,8 @@ def textbreite(text, h):
 def zahl(wert, stellen=2):
     """12.0 -> '12', 10.2 -> '10,2', 57.5096 -> '57,51'"""
     t = ('%.*f' % (stellen, wert)).rstrip('0').rstrip('.') if stellen else '%.0f' % wert
-    return ('0' if t in ('-0', '') else t).replace('.', ',')
+    t = '0' if t in ('-0', '') else t
+    return t if zeichnung_sprache.englisch() else t.replace('.', ',')
 
 
 def _schnitt(a, b, c, d, eps=1e-6):
@@ -313,7 +316,7 @@ class Ansicht:
 
 class Blatt:
     def __init__(self, breite=420.0, hoehe=297.0, titel=''):
-        self.b, self.h, self.titel = breite, hoehe, titel
+        self.b, self.h, self.titel = breite, hoehe, zeichnung_sprache.t(titel)
         self.elemente = []      # (art, daten, stil, ansicht)
         self.texte = []         # (ecken, text, ansicht, index)
         self.ansichten, self.anker, self.masse, self.verstoss = [], [], [], []
@@ -337,11 +340,12 @@ class Blatt:
         if len(pts) > 1:
             self.elemente.append(('P', pts, stil, ansicht))
 
-    def unterbrechen(self, ecken, ansicht):
-        """Mittellinien der Ansicht dort aussparen, wo ein Text steht."""
+    def unterbrechen(self, ecken, ansicht, stil='MITTE'):
+        """Mittellinien (oder Schraffur) der Ansicht dort aussparen, wo ein
+        Text steht."""
         neu = []
         for e in self.elemente:
-            if e[2] != 'MITTE' or e[0] != 'L' or e[3] is not ansicht \
+            if e[2] != stil or e[0] != 'L' or e[3] is not ansicht \
                     or not _strecke_im_viereck(*e[1], ecken):
                 neu.append(e)
                 continue
@@ -351,7 +355,7 @@ class Blatt:
             innen = [i for i in range(n) if _strecke_im_viereck(pts[i], pts[i + 1], ecken)]
             for a, b in ((0, innen[0] - 1), (innen[-1] + 2, n)):
                 if b - a > 5:
-                    neu.append(('L', (pts[a], pts[b]), 'MITTE', ansicht))
+                    neu.append(('L', (pts[a], pts[b]), stil, ansicht))
         self.elemente = neu
         self._cache = []
 
@@ -380,6 +384,7 @@ class Blatt:
     def text(self, p, text, h=SCHRIFT, winkel=0.0, anker='l', ansicht=None, mass=False,
              fett=False):
         """Text mit Grundlinie bei p; anker l/m/r."""
+        text = zeichnung_sprache.t(text)
         self.elemente.append(('T', (p, text, h, winkel, anker, fett), 'TEXT', ansicht))
         self.texte.append((self._ecken(p, text, h, winkel, anker), text, mass))
 

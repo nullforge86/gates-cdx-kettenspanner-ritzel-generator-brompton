@@ -12,6 +12,7 @@ import xml.dom.minidom
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'freecad'))
 import zeichnung_export as ex  # noqa: E402
+import zeichnung_sprache as sprache  # noqa: E402
 from zeichnung_blatt import Ansicht, Blatt, zahl  # noqa: E402
 
 
@@ -64,6 +65,20 @@ class Zeichnung(unittest.TestCase):
         bl, _ = rechteck()
         bl.text((5, 100), 'zu weit links')
         self.fehler('ragt ueber den Rahmen', bl)
+
+    def test_englisch(self):
+        self.addCleanup(sprache.setze, 'de')
+        sprache.setze('en')
+        self.assertEqual(zahl(10.2), '10.2')
+        for de, en in (('Werkstoff', 'Material'), ('Spannrolle Ø40 – Einzelheiten', 'Idler roller Ø40 – Details'),
+                       ('CDX-Ritzel z = 17 – Schmutzabweiser', 'CDX sprocket z = 17 – Dirt shields'),
+                       ('Mulden-Rundung: Eingabe 2 mm, am Körper gemessen 1 mm',
+                        'Pocket rounding: input 2 mm, measured on body 1 mm'),
+                       ('CDX-ROLLE-40', 'CDX-ROLLE-40'), ('B–B (10:1)', 'B–B (10:1)'), ('Ø16', 'Ø16')):
+            self.assertEqual(sprache.t(de), en)
+        self.assertEqual(sprache.offen(), [])
+        sprache.t('Neuer Text')
+        self.assertEqual(sprache.offen(), ['Neuer Text'])
 
     def test_hinweis_weicht_aus(self):
         bl, a = rechteck()

@@ -3,7 +3,7 @@ Reiter „Technische Zeichnung“ der Linux-App.
 
 Zeigt die Zeichnungsblätter, die freecad/build_zeichnung.py aus dem fertigen
 CAD-Körper erzeugt, und speichert sie als PDF oder DXF. Ritzel oder Spannrolle
-wählt man oben links, vorgewählt ist das zuletzt bearbeitete Teil. Haben sich dessen Werte seit der
+wählt man in der Liste oben, vorgewählt ist das zuletzt bearbeitete Teil. Haben sich dessen Werte seit der
 letzten Zeichnung geändert, zeichnet der Reiter beim Öffnen von selbst neu.
 """
 import json
@@ -19,6 +19,9 @@ from gi.repository import Gtk, GLib, WebKit2   # noqa: E402
 import step_lokal   # noqa: E402
 
 TEXTE = {
+    'zurueck': ('Zurück', 'Back'),
+    'zurueck_tip': ('Zurück zum Formular und zur 3D-Vorschau (Esc)', 'Back to the form and the 3D preview (Esc)'),
+    'teil': ('Zeichnung von:', 'Drawing of:'),
     'neu': ('Zeichnung neu erstellen', 'Redraw'),
     'abbrechen': ('Abbrechen', 'Cancel'),
     'pdf': ('PDF speichern', 'Save PDF'),
@@ -110,7 +113,7 @@ class ZeichnungsAnsicht(Gtk.Box):
     def __init__(self, app):
         super().__init__(orientation=Gtk.Orientation.VERTICAL)
         self.app, self.de = app, True
-        self.stand = {}                 # 'gen' | 'rolle' -> {params, arbeit, ergebnis}
+        self.stand = {}                 # (Bauteil, Sprache) -> {params, arbeit, ergebnis}
         self.lauf = None                # laufender Auftrag
         self.params, self.blatt = None, 0
         self.gezeigt = None             # Stand, dessen Blätter geladen sind
@@ -118,18 +121,18 @@ class ZeichnungsAnsicht(Gtk.Box):
         leiste = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         for seite in ('start', 'end', 'top', 'bottom'):
             getattr(leiste, f'set_margin_{seite}')(8)
-        self.teil_knoepfe = {}
-        teil_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
-        teil_box.get_style_context().add_class('linked')
+        # Zurück zum Formular. Die Auswahl ist bewusst eine Liste: Knöpfe mit
+        # denselben Namen wie die Reiter oben würden mit ihnen verwechselt.
+        self.zurueck_btn = Gtk.Button(image=Gtk.Image.new_from_icon_name('go-previous-symbolic', Gtk.IconSize.BUTTON),
+                                      always_show_image=True)
+        self.zurueck_btn.connect('clicked', lambda *_: self.app.reiter[self.app.teil].set_active(True))
+        leiste.pack_start(self.zurueck_btn, False, False, 0)
+        self.teil_label, self.teil_wahl = Gtk.Label(), Gtk.ComboBoxText()
         for name in ('gen', 'rolle'):
-            b = Gtk.RadioButton.new_from_widget(self.teil_knoepfe.get('gen'))
-            b.set_mode(False)
-            b.connect('toggled', self.teil_waehlen, name)
-            teil_box.pack_start(b, False, False, 0)
-            self.teil_knoepfe[name] = b
-        leiste.pack_start(teil_box, False, False, 0)
-        self.titel = Gtk.Label(xalign=0, use_markup=True)
-        leiste.pack_start(self.titel, False, False, 4)
+            self.teil_wahl.append(name, name)
+        self.teil_wahl.connect('changed', self.teil_waehlen)
+        leiste.pack_start(self.teil_label, False, False, 0)
+        leiste.pack_start(self.teil_wahl, False, False, 0)
         self.blatt_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         self.blatt_box.get_style_context().add_class('linked')
         leiste.pack_start(self.blatt_box, False, False, 0)
@@ -171,6 +174,8 @@ class ZeichnungsAnsicht(Gtk.Box):
         if de != self.de:
             self.de = de
             self.aktualisieren()
+            if self.app.bauteil == 'zeichnung':
+                self.app.zeichnung_lesen()     # Zeichnung in der neuen Sprache
 
     # ── Zeichnen ────────────────────────────────────────────────────
     def zeige(self, params_text):
@@ -183,19 +188,29 @@ class ZeichnungsAnsicht(Gtk.Box):
             params['bauteil'] = 'rolle'
         if ('bauteil' in params) != (self.app.teil == 'rolle'):
             return                       # inzwischen umgeschaltet, die nächste Antwort gilt
+        params['sprache'] = 'de' if self.de else 'en'
         self.params = params
         if self.lauf and self.lauf['params'] != params:
             self.abbrechen()
-        stand = self.stand.get(self.app.teil)
-        if self.lauf is None and not (stand and stand['params'] == params):
+        if self.lauf is None and self.aktueller_stand() is None:
             self.starten()
         self.aktualisieren()
 
-    def starten(self):
+    def fertiger_koerper(self):
+        """CAD-Körper derselben Werte aus der Zeichnung in der anderen Sprache."""
+        def werte(p):
+            return {k: v for k, v in p.items() if k != 'sprache'}
+        for s in self.stand.values():
+            if werte(s['params']) == werte(self.params):
+                return os.path.join(s['arbeit'], 'output', 'koerper.brep')
+        return None
+
+    def starten(self, nur_zeichnen=True):
         if self.lauf or self.params is None or not self.app.lokal_moeglich():
             return
         try:
-            proc, arbeit = self.app.freecad_starten(self.params, 'build_zeichnung.py', 'zeichnung-')
+            proc, arbeit = self.app.freecad_starten(self.params, 'build_zeichnung.py', 'zeichnung-',
+                                                     self.fertiger_koerper() if nur_zeichnen else None)
         except (OSError, GLib.Error) as e:
             self.app.meldung(f"{self.t('fehler')}\n{e}", Gtk.MessageType.ERROR)
             return
@@ -228,10 +243,11 @@ class ZeichnungsAnsicht(Gtk.Box):
         self.lauf = None
         ergebnis = step_lokal.lies_zeichnung(lauf['arbeit'])
         if ergebnis and proc.get_if_exited() and proc.get_exit_status() == 0:
-            alt = self.stand.get(lauf['teil'])
+            platz = (lauf['teil'], lauf['params']['sprache'])
+            alt = self.stand.get(platz)
             if alt:
                 shutil.rmtree(alt['arbeit'], ignore_errors=True)
-            self.stand[lauf['teil']] = {**lauf, 'ergebnis': ergebnis}
+            self.stand[platz] = {**lauf, 'ergebnis': ergebnis}
             self.aktualisieren()
             return
         shutil.rmtree(lauf['arbeit'], ignore_errors=True)
@@ -253,24 +269,28 @@ class ZeichnungsAnsicht(Gtk.Box):
             self.aktualisieren()
             self.status.set_text(self.t('abgebrochen'))
         else:
-            self.starten()
+            self.starten(nur_zeichnen=False)
             self.aktualisieren()
 
     # ── Anzeige ─────────────────────────────────────────────────────
     def aktueller_stand(self):
         """Nur eine Zeichnung, die zu den jetzigen Werten passt."""
-        s = self.stand.get(self.app.teil)
+        s = self.stand.get((self.app.teil, 'de' if self.de else 'en'))
         return s if s and s['params'] == self.params else None
 
-    def teil_waehlen(self, knopf, name):
-        if knopf.get_active() and name != self.app.teil:
+    def teil_waehlen(self, wahl):
+        name = wahl.get_active_id()
+        if name and name != self.app.teil:
             self.app.zeichnung_teil(name)
 
     def aktualisieren(self):
         stand = self.aktueller_stand()
-        for name, b in self.teil_knoepfe.items():
-            b.set_label(self.app.reiter[name].get_label())
-        self.teil_knoepfe[self.app.teil].set_active(True)
+        self.zurueck_btn.set_label(self.t('zurueck'))
+        self.zurueck_btn.set_tooltip_text(self.t('zurueck_tip'))
+        self.teil_label.set_text(self.t('teil'))
+        for zeile, name in zip(self.teil_wahl.get_model(), ('gen', 'rolle')):
+            zeile[0] = self.app.reiter[name].get_label()
+        self.teil_wahl.set_active_id(self.app.teil)
         self.pdf_btn.set_label(self.t('pdf'))
         self.dxf_btn.set_label(self.t('dxf'))
         self.neu_btn.set_label(self.t('abbrechen' if self.lauf else 'neu'))
@@ -283,7 +303,6 @@ class ZeichnungsAnsicht(Gtk.Box):
         for b in self.blatt_box.get_children():
             self.blatt_box.remove(b)
         if stand is None:
-            self.titel.set_text('')
             self.gezeigt = None
             self.web.load_html('<body style="background:#8a8a8a"></body>', None)
             if not self.app.lokal_moeglich():
@@ -294,7 +313,6 @@ class ZeichnungsAnsicht(Gtk.Box):
                 self.status.set_text('')
             return
         blaetter, bericht = stand['ergebnis']['blaetter'], stand['ergebnis']['bericht']
-        self.titel.set_markup('<b>%s</b>' % GLib.markup_escape_text(bericht['titel']))
         self.blatt = min(self.blatt, len(blaetter) - 1)
         erster = None
         for i in range(len(blaetter)):
@@ -305,7 +323,7 @@ class ZeichnungsAnsicht(Gtk.Box):
             b.connect('toggled', self.blatt_waehlen, i)
             self.blatt_box.pack_start(b, False, False, 0)
         self.blatt_box.show_all()
-        zeilen = [self.t('fertig') % len(bericht['masse'])]
+        zeilen = ['%s: %s' % (bericht['titel'], self.t('fertig') % len(bericht['masse']))]
         for name, liste in (('abweichung', bericht['hinweise']), ('verstoss', bericht['verstoesse'])):
             if liste:
                 zeilen.append(self.t(name) + ' ' + '; '.join(liste))

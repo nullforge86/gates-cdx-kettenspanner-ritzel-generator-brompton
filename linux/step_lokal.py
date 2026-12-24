@@ -85,12 +85,12 @@ def bereite_arbeit(quellen, basis, vorsatz='step-'):
     return arbeit
 
 
-def befehl(freecad, arbeit, params, skript='build_headless.py'):
+def befehl(freecad, arbeit, params, skript='build_headless.py', mehr=None):
     """Befehlszeile und zusätzliche Umgebungsvariablen für den Bau."""
     skript = os.path.join(arbeit, 'freecad', skript)
     env = {'PARAMS_JSON': json.dumps(params),
            'OUTPUT_DIR': os.path.join(arbeit, 'output'),
-           'REPO_DIR': os.path.join(arbeit, 'freecad')}
+           'REPO_DIR': os.path.join(arbeit, 'freecad'), **(mehr or {})}
     art, cmd = freecad
     if art == 'flatpak':
         # die-with-parent: Abbrechen beendet auch FreeCAD in der Sandbox, sonst
@@ -111,9 +111,10 @@ def dateiname(params):
 
 
 def zeichnungsname(params, endung):
+    art = 'drawing' if params.get('sprache') == 'en' else 'zeichnung'
     if params.get('bauteil') == 'rolle':
-        return f"spannrolle_d{params['rolle_d']:.0f}_b{params['rolle_b']:.0f}_zeichnung.{endung}"
-    return f"cdx_ritzel_z{int(params['zaehne'])}_zeichnung.{endung}"
+        return f"spannrolle_d{params['rolle_d']:.0f}_b{params['rolle_b']:.0f}_{art}.{endung}"
+    return f"cdx_ritzel_z{int(params['zaehne'])}_{art}.{endung}"
 
 
 def lies_zeichnung(arbeit):

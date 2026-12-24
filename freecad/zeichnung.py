@@ -23,6 +23,7 @@ import Part
 import TechDraw
 
 import zahnprofil
+import zeichnung_sprache
 from zeichnung_blatt import (ABSTAND_1, ABSTAND_N, Ansicht, Blatt, SCHRIFT, bogen_punkte,
                              punkt_strecke, textbreite, zahl)
 
@@ -276,7 +277,7 @@ def rahmen(bl, titel, nr, blatt, von, massstab, gewicht):
     feld(110, 12, 'Maßstab', massstab, 3.5 if len(massstab) < 9 else 2.5)
     feld(145, 12, 'Format', 'A3')
     feld(0, 0, 'Allgemeintoleranzen', 'nicht festgelegt')
-    feld(62, 0, 'Datum', datetime.date.today().strftime('%d.%m.%Y'))
+    feld(62, 0, 'Datum', datetime.date.today().strftime('%Y-%m-%d' if zeichnung_sprache.englisch() else '%d.%m.%Y'))
     feld(145, 0, 'Blatt', '%d von %d' % (blatt, von))
     # Sinnbild Projektionsmethode 1 (DIN ISO 5456-2)
     cx, cy = x + 134.0, y + 5.5
@@ -328,7 +329,8 @@ def mittenkreuz(a, r, ueber=4.0):
 
 # ── Zeichnung ──────────────────────────────────────────────────────────────
 class Zeichnung:
-    def __init__(self, shape, params, rolle=False, melden=lambda t: None):
+    def __init__(self, shape, params, rolle=False, melden=lambda t: None, sprache='de'):
+        zeichnung_sprache.setze(sprache)
         self.p, self.rolle, self.melden = params, rolle, melden
         self.titel = ('Spannrolle Ø%s' % zahl(params['rolle_d'])) if rolle \
             else 'Gates-CDX-Ritzel z = %d' % int(params['zaehne'])
@@ -340,7 +342,9 @@ class Zeichnung:
         self.m = Messung(self.shape, params, rolle)
         self.kenndaten = []
         self._vermessen()
-        self.blaetter = [self._blatt_1(), self._blatt_2()]
+        # Blatt 3 zeigt die Schmutzabweiser; ohne Mulden entfaellt es
+        self.von = 3 if not rolle and self.mulde else 2
+        self.blaetter = [self._blatt_1(), self._blatt_2()] + ([self._blatt_3()] if self.von == 3 else [])
 
     # ── 1. Vermessen ──
     def _vermessen(self):
@@ -481,11 +485,15 @@ class Zeichnung:
             m.vergleiche('Mulden-Breite', p['tasche_b'], max(lagen) - min(lagen))
         self.mulde_r = None
         if self.mulde:
-            schraeg = sorted({round(c['r'], 3) for c in m.zyl if not c['parallel'] and c['r'] <= p['mulde_r'] + 0.01
-                              and abs(c['r'] - p.get('zahn_r', 0)) > 1e-3})
-            if schraeg:
-                self.mulde_r = schraeg[-1]
+            self._quer_schneiden()
+            # Bogen, der den Muldenboden (y = 0) beruehrt
+            for k in alle_kanten(self.quer):
+                if k[0] == 'A' and abs(k[1][1] - k[2]) < 0.01 and abs(k[1][0]) < p['tasche_b'] / 2.0:
+                    self.mulde_r = k[2]
+            if self.mulde_r:
                 m.vergleiche('Mulden-Rundung', p['mulde_r'], self.mulde_r)
+            elif p.get('mulde_r', 0) > 0 and p.get('rundungen', True):
+                m.hinweise.append('Mulden-Rundung: am Körper nicht vorhanden')
         # Zahn-Rundung: Bogen am Zahnkopf im Zahnprofil
         self.zahn_r = None
         for x in alle_kanten(self.profil_oben):
@@ -584,7 +592,7 @@ class Zeichnung:
         ms = self.ms = self._massstab()
         bl = Blatt(titel=self.titel)
         R, B = self.r_max, self.m.breite
-        rahmen(bl, self.titel, self.nr, 1, 2, massstab_text(ms), zahl(self.shape.Volume / 1000.0) + ' cm³')
+        rahmen(bl, self.titel, self.nr, 1, self.von, massstab_text(ms), zahl(self.shape.Volume / 1000.0) + ' cm³')
         ym = 256.0 - max(R * ms, 45.0)
         xv = 20.0 + 38.0 + R * ms
         xs = xv + R * ms + 40.0 + B * ms / 2.0
@@ -848,7 +856,7 @@ class Zeichnung:
     def _blatt_2(self):
         self.melden('Einzelheiten werden bemaßt …')
         bl = Blatt(titel=self.titel)
-        rahmen(bl, self.titel + ' – Einzelheiten', self.nr, 2, 2, 'siehe Ansichten',
+        rahmen(bl, self.titel + ' – Einzelheiten', self.nr, 2, self.von, 'siehe Ansichten',
                zahl(self.shape.Volume / 1000.0) + ' cm³')
         if self.rolle:
             if self.oeffnungen:
@@ -858,17 +866,16 @@ class Zeichnung:
         else:
             self._einzelheit_zahn(bl)
             self._einzelheit_luecke(bl)
-            self._ansicht_radial(bl)
+            if not self.mulde:
+                self._ansicht_radial(bl, (362.0, 208.0))
             self._kennungen_yz()
             zeilen = []
-            if self.mulde_r:
-                zeilen.append(('Mulden-Rundung', 'R%s' % zahl(self.mulde_r)))
             if self.zahn_r:
                 zeilen.append(('Rundung der Zahnkontur', 'R%s' % zahl(self.zahn_r)))
             if self.mulde:
-                zeilen.append(('Mulden', '%d× je Stirnseite' % self.z))
+                zeilen.append(('Seitliche Schmutzabweiser', 'siehe Blatt 3'))
             if zeilen:
-                self.y_rundungen = tabelle(bl, 326.0, 132.0, 'Rundungen und Mulden', zeilen, (54, 28))
+                self.y_rundungen = tabelle(bl, 326.0, 132.0, 'Weitere Angaben', zeilen, (54, 28))
             else:
                 self.y_rundungen = 135.0
             if self.oeffnungen:
@@ -990,14 +997,12 @@ class Zeichnung:
         bl.pfeil(q[0], q[1], v)
         bl.text((q[2][0], q[2][1] - 2.5), 'Z', 5.0, anker='m')
 
-    def _einzelheit_luecke(self, bl):
-        """Y: Schnitt durch die Zahnluecke, aussen oben."""
-        ms = 5.0
-        z = self.z_zahn
-        tief = min([self.r_fuss] + ([self.mulde['ende'][1]] if self.mulde else [])) - 2.0
-        r0 = max(tief, (self.ring[1] if self.ring else 0.0) * 0 + tief)
-        xo = 232.0
-        a = Ansicht(bl, 'Einzelheit Y', ms, (xo, 158.0 - r0 * ms))
+    def _luecke_im_schnitt(self, bl, name, ms, xo, unten):
+        """Schnitt durch die Zahnluecke, aussen oben; unten = Papier-y der
+        Bruchlinie. Liefert Ansicht und Radius der Bruchlinie."""
+        z, R = self.z_zahn, self.r_aussen
+        r0 = min([self.r_fuss] + ([self.mulde['ende'][1]] if self.mulde else [])) - 2.0
+        a = Ansicht(bl, name, ms, (xo, unten - r0 * ms))
         for g in self.profil_unten:
             umlaeufe = [_abschneiden(umlauf_punkte(u), r0) for u in g]
             umlaeufe = [u for u in umlaeufe if len(u) > 2]
@@ -1005,23 +1010,156 @@ class Zeichnung:
                 continue
             a.kanten(_schneiden([k for u in g for k in u], lambda q: r0 - q[1]))
             a.schraffur(umlaeufe)
-        R = self.r_aussen
-        # Bruchlinie unten, Spur des Kopfkreises oben
         n = 24
         a.kanten([('P', [(-z - 0.6 + (2 * z + 1.2) * i / n, r0 + 0.12 * math.sin(i * 1.9)) for i in range(n + 1)])],
                  'SCHMAL')
-        a.kanten([('L', (-z, R), (z, R))], 'PHANTOM')
+        a.kanten([('L', (-z, R), (z, R))], 'PHANTOM')       # Spur des Kopfkreises
+        return a, r0
+
+    def _blatt_3(self):
+        """Seitliche Schmutzabweiser: Laengsschnitt, Schnitt B-B quer zum
+        Muldenboden und Blick von aussen."""
+        bl = Blatt(titel=self.titel)
+        rahmen(bl, self.titel.replace('Gates-', '') + ' – Schmutzabweiser', self.nr, 3, self.von, 'siehe Ansichten',
+               zahl(self.shape.Volume / 1000.0) + ' cm³')
+        mu, z, R = self.mulde, self.z_zahn, self.r_aussen
+        hoch = max(R, self.fuehrung['r'] if self.fuehrung else R) - min(self.r_fuss, mu['ende'][1]) + 2.0
+        ms = 10.0 if z <= 6.6 and hoch <= 13.0 else 5.0
+        xo, unten = 125.0, 128.0
+        a, r0 = self._luecke_im_schnitt(bl, 'Schmutzabweiser längs', ms, xo, unten)
+        ansicht_titel(bl, xo, unten - 11.0, 'Seitlicher Schmutzabweiser, Schnitt wie Y', ms)
+        w = math.radians(mu['winkel'])
+        ecke = (z, mu['r'] - math.tan(w) * (z - mu['z']))    # Boden bis zur Stirnflaeche verlaengert
+        if math.dist(ecke, mu['ende']) > 0.01:              # Kante gerundet: Schnittpunkt schmal ausziehen
+            tiefer = max([q[1] for k in alle_kanten(self.profil_unten) if k[0] == 'L' for q in _punkte(k)
+                          if abs(q[0] - z) < 1e-3 and q[1] < ecke[1]] or [r0])
+            a.kanten([('L', mu['ende'], ecke), ('L', (z, tiefer), ecke)], 'SCHMAL')
+        # Laengen in Achsrichtung oben
+        oben = a.p((0, max(R, self.fuehrung['r'] if self.fuehrung else R)))[1] + ABSTAND_1
+        zf = min(self.r_fuss, mu['r'])
+        rand = max([q[1] for k in alle_kanten(self.profil_unten) for q in _punkte(k)
+                    if abs(q[0] - mu['z']) < 1e-3] or [zf])
+        a.mass((mu['z'], rand), (z, R), 'h', oben, wert=z - mu['z'], name='Mulden-Länge')
+        a.mass((-mu['z'], rand), (mu['z'], rand), 'h', oben + ABSTAND_N, wert=2 * mu['z'], name='Steg Breite')
+        # Tiefen rechts, bezogen auf den Kopfkreis
+        x = a.p((z, 0))[0] + ABSTAND_1
+        a.mass((mu['z'], mu['r']), (z, R), 'v', x, wert=R - mu['r'], name='Muldentiefe am Steg')
+        if mu['winkel'] > 0.5:
+            a.mass(ecke, (z, R), 'v', x + ABSTAND_N, wert=R - ecke[1], name='Muldentiefe an der Stirnseite')
+            s = (-mu['z'], mu['r'])
+            laenge = math.dist((mu['z'], mu['r']), mu['ende']) * ms
+            a.winkelmass(s, 180.0, 180.0 + mu['winkel'], (z - mu['z']) * ms / math.cos(w) + 9.0,
+                         zahl(mu['winkel']) + '°', anker=[s, (-mu['ende'][0], mu['ende'][1])],
+                         schenkel=(0.0, laenge), name='Mulden-Winkel', wert=mu['winkel'], text_aussen=True)
+        # schraeg nach unten: waagerecht laege der Pfeil auf der Hilfslinie der Tiefe
+        self._kantenrundung(a, r0, (-45, -55, -35, -65, -28))
+        # Schnittverlauf B-B, senkrecht auf dem Muldenboden
+        n = self.quer_normale
+        self._schnitt_b(a, self.quer_mitte, n, (n[1], -n[0]))
+        self._mulde_quer(bl, (315.0, 150.0))
+        # Blick von aussen und Tabelle
+        self._ansicht_radial(bl, (112.0, max(66.0, 27.0 + 5.0 * z)) if z <= 8.05 else (112.0, 66.0), 5.0 if z <= 8.05 else 2.0)
+        zeilen = [('Anzahl', '%d je Stirnseite, %d gesamt' % (self.z, 2 * self.z)),
+                  ('Lage', 'mittig in jeder Zahnlücke, beide Seiten gleich')]
+        tabelle(bl, 232.0, 92.0, 'Schmutzabweiser', zeilen, (40, 86))
+        return bl
+
+    def _schnitt_b(self, a, c, n, d):
+        """Schnittverlauf mit Pfeilen in Blickrichtung und Buchstaben."""
+        bl, m = a.blatt, a.p(c)
+
+        def auf(t, u=0.0):
+            return (m[0] + t * n[0] + u * d[0], m[1] + t * n[1] + u * d[1])
+        bl.linie(auf(-9.0), auf(16.0), 'MITTE', a)
+        for t0, t1, seite in ((16.0, 21.0, 1), (-9.0, -14.0, -1)):
+            bl.linie(auf(t0), auf(t1), 'SCHNITT', a)
+            s = auf(t1 - seite * 0.8)
+            fuss = auf(t1 - seite * 0.8, -8.0)
+            bl.linie(fuss, s, 'SCHMAL', a)
+            bl.pfeil(s, fuss, a)
+            bl.buchstabe(fuss, 4.6, 180.0 + math.degrees(math.atan2(d[1], d[0])), 'B', a)
+            bl.unterbrechen(bl.texte[-1][0], a, 'SCHRAFFUR')
+
+    def _quer_schneiden(self):
+        """Schnitt senkrecht zum Muldenboden durch dessen Mitte. self.quer =
+        Gebiete in (tangential, senkrecht zum Boden), Ursprung am Boden."""
+        mu, neig = self.mulde, math.radians(self.mulde['winkel'])
+        zm = (mu['z'] + mu['ende'][0]) / 2.0
+        self.quer_mitte = c = (zm, mu['r'] - math.tan(neig) * (zm - mu['z']))
+        self.quer_normale = n = (math.sin(neig), math.cos(neig))
+        w = math.radians(self.w_luecke)
+        e, t = V(math.cos(w), math.sin(w), 0), V(-math.sin(w), math.cos(w), 0)
+        mitte = V(0, 0, c[0]) + e * c[1]
+        hoch = V(0, 0, n[0]) + e * n[1]
+        b, u, o = self.sehne / 2.0, 2.5, 14.0
+        self.quer_tief = u
+        ecken = [mitte + t * x + hoch * y for x, y in ((-b, -u), (b, -u), (b, o), (-b, o), (-b, -u))]
+        schnitt = self.shape.common(Part.Face(Part.makePolygon(ecken)))
+
+        def uv(q):
+            v = q - mitte
+            return (v.dot(t), v.dot(hoch))
+        self.quer = [[[_kante(k, uv) for k in wire.OrderedEdges] for wire in f.Wires] for f in schnitt.Faces]
+
+    def _mulde_quer(self, bl, ort):
+        """B-B: Schnitt quer zum Muldenboden, wahre Breite und Rundung."""
+        b, u, ms = self.sehne / 2.0, self.quer_tief, 10.0
+        a = Ansicht(bl, 'Schmutzabweiser quer', ms, ort)
+
+        def am_rand(k):
+            p = _punkte(k)
+            return any(all(abs(f(q)) < 1e-3 for q in p) for f in
+                       (lambda q: q[0] - b, lambda q: q[0] + b, lambda q: q[1] + u))
+        kanten = []
+        for umlaeufe in self.quer:
+            frei = [k for g in umlaeufe for k in g if not am_rand(k)]
+            kanten += frei
+            a.kanten(frei)
+            a.schraffur([umlauf_punkte(g) for g in umlaeufe])
+        for k in alle_kanten(self.quer):
+            if am_rand(k):                                  # Bruchlinien
+                p, q = _punkte(k)[0], _punkte(k)[-1]
+                quer = (0.0, 1.0) if abs(p[1] - q[1]) < 1e-3 else (1.0, 0.0)
+                a.kanten([('P', [(p[0] + (q[0] - p[0]) * i / 24.0 + quer[0] * 0.08 * math.sin(i * 1.9),
+                                  p[1] + (q[1] - p[1]) * i / 24.0 + quer[1] * 0.08 * math.sin(i * 1.9))
+                                 for i in range(25)])], 'SCHMAL')
+        pts = [q for k in kanten for q in _punkte(k)]
+        y1 = max(q[1] for q in pts)
+        a.kanten([('L', (0, -u - 0.3), (0, y1 + 0.3))], 'MITTE')
+        ansicht_titel(bl, ort[0], ort[1] - u * ms - 11.0, 'B–B', ms)
+        if self.mulde_b:
+            x0, x1 = self.mulde_b
+            wand = []
+            for x in (x0, x1):
+                ys = [q[1] for k in kanten if k[0] == 'L' and abs(k[1][0] - x) < 2e-3 and abs(k[2][0] - x) < 2e-3
+                      for q in _punkte(k)]
+                wand.append((x, max(ys)) if ys else None)
+            if all(wand):
+                a.mass(wand[0], wand[1], 'h', ort[1] + y1 * ms + ABSTAND_1, wert=x1 - x0, name='Mulden-Breite')
+        if self.mulde_r:
+            for k in kanten:
+                if k[0] == 'A' and abs(k[2] - self.mulde_r) < 5e-3 and k[1][0] > 0:
+                    # vom Hohlraum aus: Pfeil auf die hohle Seite der Rundung
+                    m = (k[3] + k[4]) / 2.0
+                    q = (k[1][0] + k[2] * math.cos(m), k[1][1] + k[2] * math.sin(m))
+                    g = math.degrees(m) + 180.0
+                    a.hinweis(q, [g, g + 8, g - 8, g + 16, g - 16, g + 24, g - 24], '2× R' + zahl(k[2]),
+                              name='Mulden-Rundung', wert=k[2], laengen=(8, 10, 12, 14, 17, 20, 24))
+                    bl.unterbrechen(bl.texte[-1][0], a)
+                    break
+
+    def _einzelheit_luecke(self, bl):
+        """Y: Schnitt durch die Zahnluecke, aussen oben."""
+        ms = 5.0
+        z = self.z_zahn
+        xo, R = 232.0, self.r_aussen
+        a, r0 = self._luecke_im_schnitt(bl, 'Einzelheit Y', ms, xo, 158.0)
         ansicht_titel(bl, xo, 158.0 - 10.0, 'Y (Schnitt durch die Lücke)', ms)
         oben = a.p((0, max(R, self.fuehrung['r'] if self.fuehrung else R)))[1] + ABSTAND_1
         # Breiten nach oben: schmal innen, breit aussen
         if self.fuehrung:
             f = self.fuehrung
             a.mass((-f['z'], f['r']), (f['z'], f['r']), 'h', oben, wert=2 * f['z'], name='Riemenführung Breite')
-            oben += ABSTAND_N
-        if self.mulde:
-            zz = self.mulde['z']
-            rr = self.r_fuss
-            a.mass((-zz, rr), (zz, rr), 'h', oben, wert=2 * zz, name='Steg Breite')
             oben += ABSTAND_N
         # Hoehen rechts, bezogen auf den Kopfkreis
         x = a.p((z, 0))[0] + ABSTAND_1
@@ -1038,35 +1176,26 @@ class Zeichnung:
         if zf is not None:
             a.mass((zf, self.r_fuss), (z, R), 'v', x, wert=R - self.r_fuss, name='Zahntiefe')
             x += ABSTAND_N
-        if self.mulde:
-            mu = self.mulde
-            a.mass((mu['z'], mu['r']), (z, R), 'v', x, wert=R - mu['r'], name='Muldentiefe am Steg')
-            x += ABSTAND_N
-            if mu['winkel'] > 0.5:
-                # links: Winkel zwischen Achsrichtung und Muldenflanke
-                s = (-mu['z'], mu['r'])
-                laenge = math.dist((mu['z'], mu['r']), mu['ende']) * ms
-                r = (z - mu['z']) * ms / math.cos(math.radians(mu['winkel'])) + 9.0
-                a.winkelmass(s, 180.0, 180.0 + mu['winkel'], r, zahl(mu['winkel']) + '°',
-                             anker=[s, (-mu['ende'][0], mu['ende'][1])], schenkel=(0.0, laenge),
-                             name='Mulden-Winkel', wert=mu['winkel'], text_aussen=True)
         if ragt:                        # Ring hoeher als die Zaehne: Mass auf die freie linke Seite
             f = self.fuehrung
             a.mass((-zf, self.r_fuss), (-f['z'], f['r']), 'v', a.p((-z, 0))[0] - ABSTAND_1, wert=f['r'] - self.r_fuss,
                    name='Riemenführung Höhe')
-        # Rundung an der Stirnseite
+        if not self.mulde:
+            self._kantenrundung(a, r0)
+
+    def _kantenrundung(self, a, r0, richtungen=(-15, -5, -25, 0, 5, -35, -45, -55)):
+        """Rundung der Zahnkontur dort, wo die Luecke auf die Stirnseite trifft."""
         for k in alle_kanten(self.profil_unten):
             if k[0] == 'A' and k[1][0] > 0 and k[1][1] > r0 and self.zahn_r and abs(k[2] - self.zahn_r) < 1e-3:
                 w = (k[3] + k[4]) / 2.0
                 q = (k[1][0] + k[2] * math.cos(w), k[1][1] + k[2] * math.sin(w))
-                a.hinweis(q, [-15, -5, -25, 0, 5, -35, -45, -55], 'R' + zahl(k[2]), name='Rundung der Zahnkontur', wert=k[2],
+                a.hinweis(q, richtungen, 'R' + zahl(k[2]), name='Rundung der Zahnkontur', wert=k[2],
                           laengen=(6, 8, 10, 13, 16, 20))
                 break
 
-    def _ansicht_radial(self, bl):
-        """Z: Blick von aussen auf die Zahnluecke; zeigt die Muldenbreite."""
-        ms = 5.0
-        xo, yo = 362.0, 208.0
+    def _ansicht_radial(self, bl, ort, ms=5.0):
+        """Z: Blick von aussen auf die Zahnluecke; ohne Masse."""
+        xo, yo = ort
         a = Ansicht(bl, 'Ansicht Z', ms, (xo, yo))
         w = math.radians(self.w_luecke)
         e, t = V(math.cos(w), math.sin(w), 0), V(-math.sin(w), math.cos(w), 0)
@@ -1083,16 +1212,7 @@ class Zeichnung:
             a.kanten([('P', [(x + 0.12 * math.sin(i * 1.9), -L - 0.4 + (2 * L + 0.8) * i / 24.0) for i in range(25)])],
                      'SCHMAL')
         a.kanten([('L', (0, -L - 0.8), (0, L + 0.8))], 'MITTE')
-        ansicht_titel(bl, xo, yo - L * ms - 14.0, 'Z (Lücke von außen)', ms)
-        oben = yo + L * ms + ABSTAND_1
-        if self.mulde_b:
-            x0, x1 = -self.mulde_b[1], -self.mulde_b[0]
-
-            def wand(x):
-                ys = [q[1] for kk in k for q in _punkte(kk) if abs(q[0] - x) < 2e-3]
-                return (x, max(ys)) if ys else None
-            if wand(x0) and wand(x1):
-                a.mass(wand(x0), wand(x1), 'h', oben, wert=x1 - x0, name='Mulden-Breite')
+        ansicht_titel(bl, xo, yo - L * ms - (14.0 if L < 7.0 else 11.0), 'Z (Lücke von außen)', ms)
 
     def _einzelheit_speiche(self, bl, ecke, platz, tabelle_bei):
         """W: eine Speichen-Oeffnung mit Kennzahlen je Bogen."""

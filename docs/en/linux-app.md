@@ -20,16 +20,17 @@ FreeCAD has to be installed for this, for example with `flatpak install flathub 
 
 ## Technical drawing
 
-The **Technical drawing** tab builds the sprocket or the idler roller with FreeCAD and draws it on two A3 sheets. At the top left you choose **sprocket** or **idler roller**. The part whose tab you had open last is preselected. If you changed any values, the drawing is made again when you open the tab.
+The **Technical drawing** tab builds the sprocket or the idler roller with FreeCAD and draws it on two or three A3 sheets. In the **Drawing of** list you choose sprocket or idler roller. The part whose tab you had open last is preselected. If you changed any values, the drawing is made again when you open the tab.
 
 - **Sheet 1:** front view, side view, section A–A and a table with the key data.
-- **Sheet 2:** details, depending on the part the tooth gap in three views and the spoke opening with coordinates.
+- **Sheet 2:** details, depending on the part the tooth gap and the spoke opening with coordinates.
+- **Sheet 3** (sprocket only): the side dirt shields with angle, width, depth and roundings.
 
-You see the whole sheet first. Use the mouse wheel or the magnifier buttons to zoom, drag with the mouse button held down to move the sheet, and double-click to see the whole sheet again.
+**Back** or the Esc key takes you back to the form. You see the whole sheet first. Use the mouse wheel or the magnifier buttons to zoom, drag with the mouse button held down to move the sheet, and double-click to see the whole sheet again.
 
 All dimensions are measured on the finished CAD body. If the body differs from an input, for example because a fillet does not fully fit, this is shown above the drawing. Before showing it, the program also checks that dimensions sit on real edges and that texts, arrows and lines do not get in each other's way.
 
-You can save it as **PDF** (both sheets) and as **DXF** (views at true size). The layout follows the ideas of DIN EN ISO 129-1. The generator does not know material or tolerances, so the title block says "nicht festgelegt" (not specified). The drawing itself is always labelled in German.
+You can save it as **PDF** (all sheets) and as **DXF** (views at true size). The layout follows the ideas of DIN EN ISO 129-1. The generator does not know material or tolerances, so the title block says "not specified". The drawing is labelled in the language the app is set to.
 
 ## Installing
 

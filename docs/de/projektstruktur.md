@@ -23,7 +23,7 @@ Eine Codebasis, vier Versionen. Damit nichts durcheinandergerät, hat jede Versi
 | `freecad/zahnrad_generator.py` | Geometrie: Skizze des Zahnprofils und Aufbau des 3D-Körpers. |
 | `freecad/zahnprofil.py`, `speichen_geometrie.py` | Kontur-Mathematik, ohne FreeCAD-Import. |
 | `freecad/zeichnung.py` | Technische Zeichnung: Ansichten, Schnitt und Maße aus dem CAD-Körper. |
-| `freecad/zeichnung_blatt.py`, `zeichnung_export.py` | Anordnung und Prüfung der Bemaßung, Ausgabe als SVG, PDF und DXF. Ohne FreeCAD-Import. |
+| `freecad/zeichnung_blatt.py`, `zeichnung_export.py`, `zeichnung_sprache.py` | Anordnung und Prüfung der Bemaßung, Ausgabe als SVG, PDF und DXF, englische Texte. Ohne FreeCAD-Import. |
 | `freecad/build_zeichnung.py` | Erstellt die Zeichnung ohne Oberfläche. Nutzt die Linux-App. |
 | `freecad/build_headless.py` | Baut STEP und STL ohne Oberfläche. Nutzen die Release-Serie in GitHub Actions und der STEP-Bau der Linux-App. |
 | `worker/` | STEP-Vermittler (Cloudflare Worker) für den Cloud-Bau mit eigenen Werten. Zurzeit nicht in Betrieb. |

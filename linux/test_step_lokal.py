@@ -103,6 +103,7 @@ class StepLokal(unittest.TestCase):
         self.assertEqual(step_lokal.zeichnungsname({'zaehne': 16}, 'pdf'), 'cdx_ritzel_z16_zeichnung.pdf')
         self.assertEqual(step_lokal.zeichnungsname({'bauteil': 'rolle', 'rolle_d': 44, 'rolle_b': 10}, 'dxf'),
                          'spannrolle_d44_b10_zeichnung.dxf')
+        self.assertEqual(step_lokal.zeichnungsname({'zaehne': 16, 'sprache': 'en'}, 'pdf'), 'cdx_ritzel_z16_drawing.pdf')
 
     def test_zeichnung_lesen(self):
         arbeit = step_lokal.bereite_arbeit(step_lokal.finde_freecad_quellen(), self.tmp.name, 'zeichnung-')

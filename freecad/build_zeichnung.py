@@ -4,7 +4,12 @@
 # weiterhin nur in build_headless.py.
 #
 # Aufruf:  freecadcmd build_zeichnung.py
-# Umgebung wie dort: PARAMS_JSON, OUTPUT_DIR, REPO_DIR.
+# Umgebung wie dort: PARAMS_JSON, OUTPUT_DIR, REPO_DIR. PARAMS_JSON darf
+# zusaetzlich "sprache" enthalten ("de" oder "en").
+#
+# Der Koerper liegt danach als koerper.brep im Ausgabeordner. Steht in der
+# Umgebung KOERPER ein solcher Pfad, wird nicht neu gebaut, sondern nur
+# gezeichnet (Sprache gewechselt).
 #
 # bericht.json haelt fest, welche Masse gezeichnet wurden, wo der Koerper von
 # der Eingabe abweicht (hinweise) und was die Blattpruefung bemaengelt
@@ -19,23 +24,30 @@ if REPO_DIR not in sys.path:
     sys.path.insert(0, REPO_DIR)
 
 import FreeCAD as App
+import Part
 
 import zeichnung_export
 from ritzel_params import lade_parameter
 from zahnrad_params import default_fields
 from zeichnung import Zeichnung
+from zeichnung_sprache import offen, t
 
 
 def main():
     out_dir = os.environ.get('OUTPUT_DIR', 'output')
     os.makedirs(out_dir, exist_ok=True)
     try:
-        rolle = json.loads(os.environ.get('PARAMS_JSON') or '{}').get('bauteil') == 'rolle'
+        eingabe = json.loads(os.environ.get('PARAMS_JSON') or '{}')
     except ValueError:
-        rolle = False
+        eingabe = {}
+    rolle, sprache = eingabe.get('bauteil') == 'rolle', eingabe.get('sprache', 'de')
     params = lade_parameter(default_fields('rolle' if rolle else 'ritzel'))
     App.newDocument('ZahnradDokument')
-    if rolle:
+    fertig = os.environ.get('KOERPER')
+    if fertig and os.path.isfile(fertig):
+        shape = Part.Shape()
+        shape.read(fertig)
+    elif rolle:
         from rolle_generator import baue_rolle
         shape = baue_rolle(params)
     else:
@@ -46,7 +58,8 @@ def main():
         print('Fehler: Es konnte kein gueltiger Koerper erzeugt werden.')
         sys.exit(1)
 
-    z = Zeichnung(shape, params, rolle, melden=print)
+    shape.exportBrep(os.path.join(out_dir, 'koerper.brep'))
+    z = Zeichnung(shape, params, rolle, melden=print, sprache=sprache)
     verstoesse = z.pruefe()
 
     def ziel(name):
@@ -59,8 +72,11 @@ def main():
     with open(ziel('zeichnung.dxf'), 'w', encoding='ascii', newline='\r\n') as f:
         f.write(zeichnung_export.dxf(z.blaetter))
     with open(ziel('bericht.json'), 'w', encoding='utf-8') as f:
-        json.dump({'titel': z.titel, 'hinweise': z.m.hinweise, 'verstoesse': verstoesse,
+        json.dump({'titel': t(z.titel), 'hinweise': [t(h) for h in z.m.hinweise],
+                   'verstoesse': [t(v) for v in verstoesse],
                    'masse': [m for b in z.blaetter for m in b.masse]}, f, ensure_ascii=False, indent=1)
+    if offen():
+        print('Ohne Uebersetzung: %s' % '; '.join(offen()))
     print('Zeichnung fertig: %d Blätter' % len(z.blaetter))
 
 
