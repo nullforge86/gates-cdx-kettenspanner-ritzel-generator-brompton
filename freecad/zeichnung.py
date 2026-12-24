@@ -329,7 +329,7 @@ def mittenkreuz(a, r, ueber=4.0):
 
 # ── Zeichnung ──────────────────────────────────────────────────────────────
 class Zeichnung:
-    def __init__(self, shape, params, rolle=False, melden=lambda t: None, sprache='de'):
+    def __init__(self, shape, params, rolle=False, melden=lambda t: None, sprache='de', buegel=None):
         zeichnung_sprache.setze(sprache)
         self.p, self.rolle, self.melden = params, rolle, melden
         self.titel = ('Spannrolle Ø%s' % zahl(params['rolle_d'])) if rolle \
@@ -343,8 +343,11 @@ class Zeichnung:
         self.kenndaten = []
         self._vermessen()
         # Blatt 3 zeigt die Schmutzabweiser; ohne Mulden entfaellt es
-        self.von = 3 if not rolle and self.mulde else 2
-        self.blaetter = [self._blatt_1(), self._blatt_2()] + ([self._blatt_3()] if self.von == 3 else [])
+        mulden = bool(not rolle and self.mulde)
+        self.von = 2 + mulden + (buegel is not None)
+        self.blaetter = [self._blatt_1(), self._blatt_2()] + ([self._blatt_3()] if mulden else [])
+        if buegel is not None:
+            self.blaetter.append(self._blatt_buegel(buegel))
 
     # ── 1. Vermessen ──
     def _vermessen(self):
@@ -1316,6 +1319,108 @@ class Zeichnung:
         v.hinweis(aussen, [g + x for x in (0, 5, -5, 10, -10, 16, -16)], 'W', name='Kennung W',
                   durch_kontur=True, weiter=(self.r_max - self.ring[1]) * v.m, pruefen=False)
         v.blatt.masse.pop()
+
+    def _blatt_buegel(self, shape):
+        """Riemenschutz-Buegel: Vorderansicht (Fuss zum Betrachter), Schnitt
+        A-A laengs durch die Achse und Rueckansicht mit dem Sackloch. Auge im
+        Ursprung, Arm nach oben."""
+        m = Messung(shape, {}, False)
+        r_bohr, r_boss, r_auge = m.achs_zylinder()
+        loch = next(z for z in m.zyl if z['parallel'] and z['d'] > 1.0)
+        lx, ly = (loch['d'] * f(math.radians(loch['w'])) for f in (math.cos, math.sin))
+        fuss = next(e.Curve for e in shape.Edges if e.Curve.TypeId == 'Part::GeomEllipse')
+        yf, bf, df = fuss.Center.y, fuss.MajorRadius, fuss.MinorRadius
+        # Ebenen von hinten nach vorn: Rueckseite, Lochgrund, Platte, Bund, Fuss
+        z0, z_loch, z_platte, z_bund, z_fuss = m.z_flaechen
+        oben_b = yf + df
+        ms = next((x for x in MASSSTAEBE[1:] if (oben_b + r_auge) * x <= 125.0), MASSSTAEBE[-1])
+
+        bl = Blatt(titel=self.titel)
+        rahmen(bl, 'Riemenschutz-Bügel z = %d' % self.z, 'CDX-BÜGEL-Z%d' % self.z, self.von, self.von,
+               massstab_text(ms), zahl(shape.Volume / 1000.0) + ' cm³')
+        yo = 246.0 - oben_b * ms
+        oben, unten = yo + oben_b * ms + ABSTAND_1, yo - r_auge * ms - ABSTAND_1
+
+        def ansicht(name, x, basis):
+            a = Ansicht(bl, name, ms, (x, yo))
+            a.kanten(sichtbare_kanten(shape, basis))
+            a.kanten([('L', (0, -r_auge - 4 / ms), (0, oben_b + 4 / ms)),
+                      ('L', (-r_auge - 4 / ms, 0), (r_auge + 4 / ms, 0))], 'MITTE')
+            return a
+
+        # Vorderansicht: Laengen links, Schnittverlauf
+        xv = 72.0 + r_auge * ms
+        a = ansicht('Bügel Vorderansicht', xv, (V(1, 0, 0), V(0, 1, 0), V(0, 0, 1)))
+        x = xv - r_auge * ms - ABSTAND_1
+        a.mass((-r_auge, 0), (-bf, yf), 'v', x, wert=yf, name='Bügel Achse bis Fußmitte')
+        a.mass((0, -r_auge), (0, oben_b), 'v', x - ABSTAND_N, wert=oben_b + r_auge, name='Bügel Gesamtlänge')
+        w = math.radians(-40.0)
+        a.hinweis((r_auge * math.cos(w), r_auge * math.sin(w)), [-40, -30, -50, -20], 'R' + zahl(r_auge),
+                  name='Bügel Auge', wert=r_auge)
+        for y, vz in ((oben_b, 1), (-r_auge, -1)):
+            p, q = a.p((0, y + vz * 8.0 / ms)), a.p((0, y + vz * 14.0 / ms))
+            bl.linie(p, q, 'SCHNITT', a)
+            s = (q[0], q[1] - vz)
+            bl.linie((s[0] - 9.0, s[1]), s, 'SCHMAL', a)
+            bl.pfeil(s, (s[0] - 1.0, s[1]), a)
+            bl.text((s[0] - 13.5, s[1] - 2.5), 'A', 5.0, anker='m')
+
+        # Schnitt A-A in der Ebene x = 0
+        tief = z_fuss - z0
+        xs = xv + r_auge * ms + 42.0 - z0 * ms
+        a = Ansicht(bl, 'Bügel Schnitt A–A', ms, (xs, yo))
+        g = 300.0
+        ebene = Part.Face(Part.makePolygon([V(0, -g, -g), V(0, g, -g), V(0, g, g), V(0, -g, g), V(0, -g, -g)]))
+        for f in shape.common(ebene).Faces:
+            umlaeufe = [[_kante(k, lambda q: (q.z, q.y)) for k in d.OrderedEdges] for d in f.Wires]
+            for u in umlaeufe:
+                a.kanten(u)
+            a.schraffur([umlauf_punkte(u) for u in umlaeufe])
+        # Koerperkanten hinter der Ebene: die Raender der Bohrung
+        for z in (z0, z_bund):
+            a.kanten([('L', (z, -r_bohr), (z, r_bohr))])
+        a.kanten([('L', (z0 - 4 / ms, 0), (z_bund + 4 / ms, 0)),
+                  ('L', (z0 - 4 / ms, yf), (z_fuss + 4 / ms, yf))], 'MITTE')
+        ansicht_titel(bl, a.p(((z0 + z_fuss) / 2.0, 0))[0], oben + 11.0, 'A–A')
+        a.mass((z0, oben_b), (z_fuss, oben_b), 'h', oben, wert=tief, name='Bügel Fuß Länge')
+        a.mass((z0, -r_auge), (z_platte, -r_auge), 'h', unten, wert=z_platte - z0, name='Bügel Arm Dicke')
+        gross = ms >= 2.0        # sonst liegen die Pfeile beider Masse uebereinander
+        if gross:
+            a.mass((z0, -r_auge), (z_bund, -r_boss), 'h', unten - ABSTAND_N, wert=z_bund - z0,
+                   name='Bügel Bund Höhe')
+        x = a.p((z_bund, 0))[0] + ABSTAND_1
+        a.mass((z_bund, r_boss), (z_bund, -r_boss), 'v', x, 'Ø', wert=2 * r_boss, name='Bügel Bund Ø')
+        # Bohrung links: neben dem Bund waere fuer beide Texte kein Platz
+        a.mass((z0, r_bohr), (z0, -r_bohr), 'v', a.p((z0, 0))[0] - ABSTAND_1, 'Ø', wert=2 * r_bohr,
+               name='Bügel Bohrung Ø')
+        a.mass((z_fuss, yf - df), (z_fuss, oben_b), 'v', a.p((z_fuss, 0))[0] + ABSTAND_1, wert=2 * df,
+               name='Bügel Fuß Dicke')
+
+        # Rueckansicht: Lage des Sacklochs, Breite am Fuss
+        xr = a.p((z_fuss, 0))[0] + 62.0 + r_auge * ms
+        a = ansicht('Bügel Rückansicht', xr, (V(-1, 0, 0), V(0, 1, 0), V(0, 0, -1)))
+        k, r = (-lx, ly), loch['r']
+        kreuz = r + 1.5 / ms
+        a.kanten([('L', (k[0] - kreuz, k[1]), (k[0] + kreuz, k[1])),
+                  ('L', (k[0], k[1] - kreuz), (k[0], k[1] + kreuz))], 'MITTE')
+        ansicht_titel(bl, xr, oben + 11.0, 'Rückansicht')
+        a.mass((-bf, yf), (bf, yf), 'h', oben, wert=2 * bf, name='Bügel Fuß Breite')
+        a.mass(k, (0, 0), 'h', unten, wert=lx, name='Bügel Sackloch x')
+        a.mass(k, (0, 0), 'v', xr - r_auge * ms - ABSTAND_1, wert=ly, name='Bügel Sackloch y')
+        w = math.radians(35.0)
+        a.hinweis((k[0] + r * math.cos(w), k[1] + r * math.sin(w)), [35, 28, 42, 20, 50],
+                  'Ø%s, %s tief' % (zahl(2 * r), zahl(z_loch - z0)), name='Bügel Sackloch Ø', wert=2 * r,
+                  durch_kontur=True, weiter=r_auge * ms * 0.8)
+
+        zeilen = [('Passend zu', 'Ritzel z = %d' % self.z),
+                  ('Arm', 'verjüngt sich gerade von %s auf %s mm' % (zahl(2 * r_auge), zahl(2 * bf))),
+                  ('Fuß', 'Ellipse %s × %s mm' % (zahl(2 * bf), zahl(2 * df))),
+                  ('Armende', 'bündig mit dem Fuß, gleiche Ellipse'),
+                  ('Sackloch', 'von der Rückseite')]
+        if not gross:
+            zeilen.append(('Dicke am Bund', zahl(z_bund - z0) + ' mm'))
+        tabelle(bl, 26.0, 88.0, 'Riemenschutz-Bügel (am CAD-Körper gemessen)', zeilen, (34, 72))
+        return bl
 
     def _drehlage(self, o, n):
         """Winkel vom Zahn auf 12 Uhr zur naechsten Oeffnungsmitte."""

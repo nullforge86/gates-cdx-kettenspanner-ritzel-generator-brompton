@@ -20,11 +20,12 @@ FreeCAD muss dafür installiert sein, zum Beispiel mit `flatpak install flathub 
 
 ## Technische Zeichnung
 
-Der Reiter **Technische Zeichnung** baut das Ritzel oder die Spannrolle mit FreeCAD und zeichnet das Teil auf zwei oder drei Blätter im Format A3. In der Liste **Zeichnung von** wählst du Ritzel oder Spannrolle, vorgewählt ist das Teil, dessen Reiter du zuletzt offen hattest. Hast du Werte geändert, entsteht die Zeichnung beim Öffnen des Reiters neu.
+Der Reiter **Technische Zeichnung** baut das Ritzel oder die Spannrolle mit FreeCAD und zeichnet das Teil auf zwei bis vier Blätter im Format A3. In der Liste **Zeichnung von** wählst du Ritzel oder Spannrolle, vorgewählt ist das Teil, dessen Reiter du zuletzt offen hattest. Hast du Werte geändert, entsteht die Zeichnung beim Öffnen des Reiters neu.
 
 - **Blatt 1:** Vorderansicht, Seitenansicht, Schnitt A–A und eine Tabelle mit den Kenndaten.
 - **Blatt 2:** Einzelheiten, je nach Teil die Zahnlücke und die Speichen-Öffnung mit Koordinaten.
 - **Blatt 3** (nur Ritzel): die seitlichen Schmutzabweiser mit Winkel, Breite, Tiefe und Rundungen.
+- **Letztes Blatt** (nur mit dem Häkchen **Mit Riemenschutz-Bügel**): der Bügel mit Vorderansicht, Schnitt und Rückansicht.
 
 **Zurück** oder die Taste Esc führt wieder zum Formular. Zuerst siehst du das ganze Blatt. Mit dem Mausrad oder den Lupen vergrößerst und verkleinerst du es, mit gedrückter Maustaste verschiebst du es, und ein Doppelklick zeigt wieder das ganze Blatt.
 

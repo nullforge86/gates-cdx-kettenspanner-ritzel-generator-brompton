@@ -114,7 +114,8 @@ def zeichnungsname(params, endung):
     art = 'drawing' if params.get('sprache') == 'en' else 'zeichnung'
     if params.get('bauteil') == 'rolle':
         return f"spannrolle_d{params['rolle_d']:.0f}_b{params['rolle_b']:.0f}_{art}.{endung}"
-    return f"cdx_ritzel_z{int(params['zaehne'])}_{art}.{endung}"
+    teil = 'ritzel_buegel' if params.get('buegel') else 'ritzel'
+    return f"cdx_{teil}_z{int(params['zaehne'])}_{art}.{endung}"
 
 
 def lies_zeichnung(arbeit):

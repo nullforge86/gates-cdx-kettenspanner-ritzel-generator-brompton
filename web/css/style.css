@@ -195,12 +195,14 @@ a.btn.primary, #stlbtn {
 #zeichnungview { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--bg); }
 #zleiste { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; }
 #zleiste label { font-size: 14px; }
+#zbuegelrow { display: inline-flex; align-items: center; gap: 6px; width: auto; margin: 0; cursor: pointer; }
+#zbuegelrow input { width: auto; margin: 0; }
 /* globale Knopf-Regel (block/100%) zurücksetzen */
 #zleiste button, #zleiste a.btn, #zleiste select {
   width: auto; display: inline-block; margin: 0; padding: 6px 12px; font-size: 14px;
   background: var(--base); color: var(--text); border: 1px solid var(--border); border-radius: 3px;
 }
-#zleiste a.btn[hidden], #zleiste button[hidden] { display: none; }
+#zleiste a.btn[hidden], #zleiste button[hidden], #zbuegelrow[hidden] { display: none; }
 #zleiste .gruppe { display: inline-flex; }
 #zleiste .gruppe button { border-radius: 0; margin-left: -1px; min-width: 36px; }
 #zleiste .gruppe button:first-child { border-radius: 3px 0 0 3px; margin-left: 0; }

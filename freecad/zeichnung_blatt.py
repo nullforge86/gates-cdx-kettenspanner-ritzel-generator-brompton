@@ -222,7 +222,8 @@ class Ansicht:
         if pruefen:
             self._pruefpunkt(punkt)
         a = self.p(punkt)
-        breite = textbreite(text, SCHRIFT)
+        fertig = zeichnung_sprache.t(text)      # englisch kann breiter sein
+        breite = textbreite(fertig, SCHRIFT)
         beste = None
         for ln in laengen:
             for w in richtungen:
@@ -231,7 +232,7 @@ class Ansicht:
                 vz = 1.0 if math.cos(w_) >= -1e-9 else -1.0
                 e = (q[0] + vz * (breite + 1.0), q[1])
                 mitte = ((q[0] + e[0]) / 2.0, q[1] + TEXT_AB)
-                strafe = b.strafe(text, mitte, [(a, q), (q, e)], durch_kontur)
+                strafe = b.strafe(fertig, mitte, [(a, q), (q, e)], durch_kontur)
                 if beste is None or strafe < beste[0] - 1e-9:
                     beste = (strafe, q, e, mitte)
                 if strafe == 0:

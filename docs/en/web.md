@@ -24,7 +24,7 @@ Once your values differ from the standard, the **Build STEP for these values** b
 
 ## Technical drawing
 
-The **Technical drawing** tab shows the dimensioned part on two or three sheets, ready to save as PDF or DXF. For sprockets with 12 to 19 teeth and the idler roller it is there right away with the standard values. The mouse wheel zooms, holding the mouse button moves the sheet, and a double click shows the whole sheet again. When the page is set to English, the drawing is in English too.
+The **Technical drawing** tab shows the dimensioned part on two to four sheets, ready to save as PDF or DXF. Tick **With belt guard** to add a sheet for the guard. For sprockets with 12 to 19 teeth and the idler roller it is there right away with the standard values. The mouse wheel zooms, holding the mouse button moves the sheet, and a double click shows the whole sheet again. When the page is set to English, the drawing is in English too.
 
 If your values differ from the standard, click **Create drawing**. GitHub then draws the part with FreeCAD, which takes a few minutes. Keep the page open meanwhile. The drawing stays until you reload the page, so save it first. To draw on your own computer, use the [Linux app](linux-app.md#technical-drawing).
 

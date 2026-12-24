@@ -133,6 +133,8 @@ class ZeichnungsAnsicht(Gtk.Box):
         self.teil_wahl.connect('changed', self.teil_waehlen)
         leiste.pack_start(self.teil_label, False, False, 0)
         leiste.pack_start(self.teil_wahl, False, False, 0)
+        self.buegel_chk = Gtk.CheckButton()     # dasselbe Häkchen wie im Formular
+        self.buegel_chk.connect('toggled', self.buegel_umschalten)
         self.blatt_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         self.blatt_box.get_style_context().add_class('linked')
         leiste.pack_start(self.blatt_box, False, False, 0)
@@ -157,10 +159,15 @@ class ZeichnungsAnsicht(Gtk.Box):
         self.pack_start(leiste, False, False, 0)
 
         self.status = Gtk.Label(xalign=0, wrap=True, selectable=True)
-        self.status.set_margin_start(12)
-        self.status.set_margin_end(12)
-        self.status.set_margin_bottom(8)
-        self.pack_start(self.status, False, False, 0)
+        # Häkchen in der zweiten Zeile: oben würde es das Fenster verbreitern
+        zeile = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=16)
+        zeile.set_margin_start(12)
+        zeile.set_margin_end(12)
+        zeile.set_margin_bottom(8)
+        self.buegel_chk.set_valign(Gtk.Align.START)
+        zeile.pack_start(self.buegel_chk, False, False, 0)
+        zeile.pack_start(self.status, True, True, 0)
+        self.pack_start(zeile, False, False, 0)
 
         self.web = WebKit2.WebView()
         self.web.connect('context-menu', lambda *a: True)
@@ -183,7 +190,6 @@ class ZeichnungsAnsicht(Gtk.Box):
         if not params_text:
             return
         params = json.loads(params_text)
-        params.pop('buegel', None)       # hat auf die Zeichnung keinen Einfluss
         if 'zaehne' not in params:
             params['bauteil'] = 'rolle'
         if ('bauteil' in params) != (self.app.teil == 'rolle'):
@@ -197,9 +203,10 @@ class ZeichnungsAnsicht(Gtk.Box):
         self.aktualisieren()
 
     def fertiger_koerper(self):
-        """CAD-Körper derselben Werte aus der Zeichnung in der anderen Sprache."""
+        """Ritzel mit denselben Werten aus einer früheren Zeichnung. Sprache und
+        Bügel ändern nur die Blätter, nicht diesen Körper."""
         def werte(p):
-            return {k: v for k, v in p.items() if k != 'sprache'}
+            return {k: v for k, v in p.items() if k not in ('sprache', 'buegel')}
         for s in self.stand.values():
             if werte(s['params']) == werte(self.params):
                 return os.path.join(s['arbeit'], 'output', 'koerper.brep')
@@ -283,6 +290,12 @@ class ZeichnungsAnsicht(Gtk.Box):
         if name and name != self.app.teil:
             self.app.zeichnung_teil(name)
 
+    def buegel_umschalten(self, chk):
+        an = chk.get_active()
+        if self.params and an != bool(self.params.get('buegel')):
+            self.app.buegel_chk.set_active(an)     # gibt es an die Seite weiter
+            self.app.zeichnung_lesen()
+
     def aktualisieren(self):
         stand = self.aktueller_stand()
         self.zurueck_btn.set_label(self.t('zurueck'))
@@ -291,6 +304,10 @@ class ZeichnungsAnsicht(Gtk.Box):
         for zeile, name in zip(self.teil_wahl.get_model(), ('gen', 'rolle')):
             zeile[0] = self.app.reiter[name].get_label()
         self.teil_wahl.set_active_id(self.app.teil)
+        self.buegel_chk.set_label(self.app.buegel_chk.get_label())
+        self.buegel_chk.set_visible(self.app.teil == 'gen')
+        if self.params and 'buegel' in self.params:
+            self.buegel_chk.set_active(self.params['buegel'])
         self.pdf_btn.set_label(self.t('pdf'))
         self.dxf_btn.set_label(self.t('dxf'))
         self.neu_btn.set_label(self.t('abbrechen' if self.lauf else 'neu'))

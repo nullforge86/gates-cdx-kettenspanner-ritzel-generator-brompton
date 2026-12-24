@@ -8,7 +8,7 @@
 // Weichen die Werte im Formular vom Standard ab, lässt sich dafür eine eigene
 // Zeichnung auf GitHub erstellen (cloud.js). Sie bleibt bis zum Neuladen da.
 import { t, i18n } from './i18n.js';
-import { params } from './fields.js';
+import { params, mitBuegel } from './fields.js';
 import { STEP_API } from './config.js';
 import { cloudBau, entpacke } from './cloud.js';
 import { istStandard, SERIE_MIN, SERIE_MAX } from './step.js';
@@ -91,7 +91,9 @@ function verdrahteFeld() {
 }
 
 // ── Anzeige ─────────────────────────────────────────────────────────
-const schluessel = () => `${teil}_${i18n.lang}`;
+const istRitzel = () => (teil === 'eigen' ? werte.bauteil !== 'rolle' : teil !== 'rolle');
+// Mit Bügel-Häkchen gibt es beim Ritzel eigene Dateien mit einem Blatt mehr.
+const schluessel = () => `${teil}${teil !== 'eigen' && istRitzel() && mitBuegel() ? '_buegel' : ''}_${i18n.lang}`;
 const kennung = () => JSON.stringify(werte);
 const eintrag = () => (teil === 'eigen' ? eigene.get(kennung())?.index : index)?.[schluessel()];
 
@@ -145,6 +147,8 @@ function setzeStatus() {
 function setzeKnoepfe() {
   const e = eintrag();
   el('zbauen').hidden = !(teil === 'eigen' && STEP_API && !e && !laeuft);
+  el('zbuegelrow').hidden = !istRitzel();
+  el('zbuegel').checked = mitBuegel();
   const box = el('zblaetter');
   box.replaceChildren(...Array.from({ length: e ? e.blaetter : 0 }, (_, i) => {
     const b = document.createElement('button');
@@ -159,8 +163,8 @@ function setzeKnoepfe() {
     a.hidden = !e;
     if (!e) continue;
     a.href = adresse(`${schluessel()}.${endung}`);
-    const basis = teil !== 'eigen' ? (teil === 'rolle' ? 'spannrolle' : 'cdx_' + teil)
-      : werte.bauteil === 'rolle' ? `spannrolle_d${werte.rolle_d}_b${werte.rolle_b}` : `cdx_ritzel_z${werte.zaehne}_eigen`;
+    const basis = teil !== 'eigen' ? (teil === 'rolle' ? 'spannrolle' : 'cdx_' + teil + (mitBuegel() ? '_buegel' : ''))
+      : werte.bauteil === 'rolle' ? `spannrolle_d${werte.rolle_d}_b${werte.rolle_b}` : `cdx_ritzel${werte.buegel ? '_buegel' : ''}_z${werte.zaehne}_eigen`;
     a.download = `${basis}_${art}.${endung}`;
   }
 }
@@ -203,7 +207,7 @@ async function zeige() {
 // Reiter geöffnet: das Teil vorwählen, das gerade im Formular steht.
 export function oeffneZeichnung(bauteil) {
   const p = params(bauteil);
-  werte = bauteil === 'rolle' ? { ...p, bauteil } : p;
+  werte = bauteil === 'rolle' ? { ...p, bauteil } : { ...p, buegel: mitBuegel() };
   abweichend = !istStandard(p, bauteil);
   teil = abweichend ? 'eigen' : bauteil === 'rolle' ? 'rolle'
     : `ritzel_z${Math.max(SERIE_MIN, Math.min(SERIE_MAX, Math.round(p.zaehne)))}`;
@@ -226,6 +230,7 @@ function setzeWahl() {
 export function setzeZeichnungstexte() {
   el('zurueck').textContent = `‹ ${t('drawing_back')}`;
   el('zteillbl').textContent = t('drawing_of');
+  el('zbuegellbl').textContent = t('buegel_show');
   setzeWahl();
   el('zbauen').textContent = t('drawing_build');
   for (const [id, text] of [['zminus', 'drawing_out'], ['zganz', 'drawing_fit'], ['zplus', 'drawing_in']]) {
@@ -244,6 +249,14 @@ export function initZeichnung(zurueck) {
     if (e.key === 'Escape' && !el('zeichnungview').hidden) zurueck();
   });
   el('zteil').addEventListener('change', () => { teil = el('zteil').value; zeige(); });
+  // Dasselbe Häkchen wie im Formular: dort setzen, dann neu anzeigen.
+  el('zbuegel').addEventListener('change', () => {
+    const chk = el('buegelchk');
+    chk.checked = el('zbuegel').checked;
+    chk.dispatchEvent(new Event('change', { bubbles: true }));
+    if (werte && werte.bauteil !== 'rolle') werte = { ...werte, buegel: chk.checked };
+    zeige();
+  });
   el('zminus').addEventListener('click', () => zoomen(1 / 1.25));
   el('zplus').addEventListener('click', () => zoomen(1.25));
   el('zganz').addEventListener('click', einpassen);

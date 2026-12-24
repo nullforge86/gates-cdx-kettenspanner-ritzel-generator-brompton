@@ -20,11 +20,12 @@ FreeCAD has to be installed for this, for example with `flatpak install flathub 
 
 ## Technical drawing
 
-The **Technical drawing** tab builds the sprocket or the idler roller with FreeCAD and draws it on two or three A3 sheets. In the **Drawing of** list you choose sprocket or idler roller. The part whose tab you had open last is preselected. If you changed any values, the drawing is made again when you open the tab.
+The **Technical drawing** tab builds the sprocket or the idler roller with FreeCAD and draws it on two to four A3 sheets. In the **Drawing of** list you choose sprocket or idler roller. The part whose tab you had open last is preselected. If you changed any values, the drawing is made again when you open the tab.
 
 - **Sheet 1:** front view, side view, section A–A and a table with the key data.
 - **Sheet 2:** details, depending on the part the tooth gap and the spoke opening with coordinates.
 - **Sheet 3** (sprocket only): the side dirt shields with angle, width, depth and roundings.
+- **Last sheet** (only with **With belt guard** ticked): the belt guard with front view, section and rear view.
 
 **Back** or the Esc key takes you back to the form. You see the whole sheet first. Use the mouse wheel or the magnifier buttons to zoom, drag with the mouse button held down to move the sheet, and double-click to see the whole sheet again.
 

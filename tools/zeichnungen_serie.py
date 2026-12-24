@@ -7,6 +7,7 @@ Deutsch und Englisch. Ergebnis im Zielordner:
 
   ritzel_z14_de_1.svg ...   Blaetter fuer die Anzeige
   ritzel_z14_de.pdf / .dxf  Downloads
+  ritzel_z14_buegel_de ...  dasselbe mit Blatt fuer den Riemenschutz-Buegel
   index.json                Liste aller Teile (liest web/js/zeichnung.js)
 
 Aufruf:   python3 tools/zeichnungen_serie.py ZIEL [teil ...]
@@ -30,16 +31,20 @@ SERIE = ['rolle'] + [str(z) for z in range(12, 20)]
 
 
 def zeichne(teil, ziel):
-    """Zeichnet ein Teil in beiden Sprachen; der Koerper wird nur einmal gebaut."""
+    """Zeichnet ein Teil in beiden Sprachen, Ritzel der Serie ohne und mit
+    Buegel; der Koerper wird nur einmal gebaut."""
     if teil == 'eigen':
         werte = json.loads(os.environ.get('PARAMS_JSON') or '{}')
     else:
         werte = {'bauteil': 'rolle'} if teil == 'rolle' else {'zaehne': int(teil)}
     basis = teil if teil in ('eigen', 'rolle') else 'ritzel_z' + teil
+    varianten = [(basis, werte)]
+    if teil not in ('eigen', 'rolle'):
+        varianten.append((basis + '_buegel', {**werte, 'buegel': True}))
     eintraege, koerper = {}, None
     with tempfile.TemporaryDirectory(dir=ziel) as tmp:
-        for sprache in ('de', 'en'):
-            aus = os.path.join(tmp, sprache)
+        for basis, werte, sprache in [(b, w, s) for b, w in varianten for s in ('de', 'en')]:
+            aus = os.path.join(tmp, basis + sprache)
             params = {**werte, 'sprache': sprache}
             env = {**os.environ, 'PARAMS_JSON': json.dumps(params), 'OUTPUT_DIR': aus,
                    'REPO_DIR': os.path.join(WURZEL, 'freecad')}

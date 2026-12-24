@@ -31,6 +31,10 @@ TEXTE = {
     'Volle Scheibe: keine weiteren Einzelheiten': 'Solid disc: no further details',
     'Schmutzabweiser': 'Dirt shields', 'Anzahl': 'Quantity', 'Lage': 'Position',
     'mittig in jeder Zahnlücke, beide Seiten gleich': 'centred in each tooth gap, both sides equal',
+    # Riemenschutz-Buegel
+    'Riemenschutz-Bügel (am CAD-Körper gemessen)': 'Belt guard (measured on CAD body)', 'Rückansicht': 'Rear view',
+    'Passend zu': 'Fits', 'Dicke am Bund': 'Thickness at collar', 'Arm': 'Arm', 'Fuß': 'Foot', 'Armende': 'Arm end', 'Sackloch': 'Blind hole',
+    'bündig mit dem Fuß, gleiche Ellipse': 'flush with the foot, same ellipse', 'von der Rückseite': 'from the rear face',
     # Speichen-Oeffnung
     'Nr.': 'No.', 'Art': 'Type', 'Radius': 'Radius', 'Mitte x': 'Centre x', 'Mitte y': 'Centre y',
     'Anfang x': 'Start x', 'Anfang y': 'Start y', 'Bogen': 'Arc', 'Gerade': 'Line',
@@ -57,6 +61,12 @@ MUSTER = [
     (r'Spannrolle Ø(.+?)', r'Idler roller Ø\1'),
     (r'(.+) – Einzelheiten', r'\1 – Details'),
     (r'(.+) – Schmutzabweiser', r'\1 – Dirt shields'),
+    (r'Riemenschutz-Bügel z = (\d+)', r'Belt guard z = \1'),
+    (r'CDX-BÜGEL-Z(\d+)', r'CDX-GUARD-Z\1'),
+    (r'Ritzel z = (\d+)', r'Sprocket z = \1'),
+    (r'verjüngt sich gerade von (.+) auf (.+) mm', r'straight taper from \1 to \2 mm'),
+    (r'Ellipse (.+ × .+) mm', r'Ellipse \1 mm'),
+    (r'(Ø.+), (.+) tief', r'\1, \2 deep'),
     (r'(\d+) von (\d+)', r'\1 of \2'),
     (r'(\d+)-Eck, Breite (.+) mm', r'\1-sided, width \2 mm'),
     (r'(\d+) je Stirnseite, (\d+) gesamt', r'\1 per face, \2 in total'),

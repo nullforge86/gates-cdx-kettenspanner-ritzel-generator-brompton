@@ -101,6 +101,8 @@ class StepLokal(unittest.TestCase):
         argv, _ = step_lokal.befehl(('flatpak', None), '/x', {'zaehne': 14}, 'build_zeichnung.py')
         self.assertEqual(argv[-1], '/x/freecad/build_zeichnung.py')
         self.assertEqual(step_lokal.zeichnungsname({'zaehne': 16}, 'pdf'), 'cdx_ritzel_z16_zeichnung.pdf')
+        self.assertEqual(step_lokal.zeichnungsname({'zaehne': 16, 'buegel': True}, 'pdf'),
+                         'cdx_ritzel_buegel_z16_zeichnung.pdf')
         self.assertEqual(step_lokal.zeichnungsname({'bauteil': 'rolle', 'rolle_d': 44, 'rolle_b': 10}, 'dxf'),
                          'spannrolle_d44_b10_zeichnung.dxf')
         self.assertEqual(step_lokal.zeichnungsname({'zaehne': 16, 'sprache': 'en'}, 'pdf'), 'cdx_ritzel_z16_drawing.pdf')

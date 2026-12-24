@@ -5,7 +5,8 @@
 #
 # Aufruf:  freecadcmd build_zeichnung.py
 # Umgebung wie dort: PARAMS_JSON, OUTPUT_DIR, REPO_DIR. PARAMS_JSON darf
-# zusaetzlich "sprache" enthalten ("de" oder "en").
+# zusaetzlich "sprache" enthalten ("de" oder "en"). Mit "buegel": true kommt
+# beim Ritzel ein Blatt fuer den Riemenschutz-Buegel dazu.
 #
 # Der Koerper liegt danach als koerper.brep im Ausgabeordner. Steht in der
 # Umgebung KOERPER ein solcher Pfad, wird nicht neu gebaut, sondern nur
@@ -59,7 +60,11 @@ def main():
         sys.exit(1)
 
     shape.exportBrep(os.path.join(out_dir, 'koerper.brep'))
-    z = Zeichnung(shape, params, rolle, melden=print, sprache=sprache)
+    buegel = None
+    if eingabe.get('buegel') and not rolle:
+        from riemenschutz_generator import baue_buegel
+        buegel = baue_buegel(params['zaehne'], params['spitzen_abstand'], params['spitzen_d'])
+    z = Zeichnung(shape, params, rolle, melden=print, sprache=sprache, buegel=buegel)
     verstoesse = z.pruefe()
 
     def ziel(name):
