@@ -7,6 +7,7 @@ import { initI18n, updateUI, t, i18n } from './i18n.js';
 import { buildFormFields, zeigeSpeichenFelder, mitBuegel, BAUTEILE } from './fields.js';
 import { renderPrint } from './print.js';
 import { refreshStepButton, exportStep, initStep } from './step.js';
+import { initZeichnung, oeffneZeichnung, setzeZeichnungstexte } from './zeichnung.js';
 import { umgebung, beiWechsel } from './umgebung.js';
 
 // Formularänderung → STEP-Button sofort aktualisieren (braucht kein 3D)
@@ -114,7 +115,9 @@ function setStaticTexts() {
   document.getElementById('buegellbl').textContent = t('buegel_show');
   document.getElementById('tab-gen').textContent = t('tab_gen');
   document.getElementById('tab-rolle').textContent = t('tab_rolle');
+  document.getElementById('tab-zeichnung').textContent = t('tab_drawing');
   document.getElementById('tab-print').textContent = t('tab_print');
+  setzeZeichnungstexte();
   // Install-Button-Beschriftung (Sichtbarkeit steuert das Inline-PWA-Skript)
   const ib = document.getElementById('installbtn');
   if (ib) ib.textContent = t('install');
@@ -125,15 +128,16 @@ function setStaticTexts() {
 }
 
 // Reiter: die beiden Bauteile teilen sich die Generator-Ansicht,
-// die Druck-Empfehlungen sind eine eigene Seite.
-const REITER = { gen: 'tab-gen', rolle: 'tab-rolle', print: 'tab-print' };
+// Zeichnung und Druck-Empfehlungen sind eigene Seiten.
+const REITER = { gen: 'tab-gen', rolle: 'tab-rolle', zeichnung: 'tab-zeichnung', print: 'tab-print' };
 function activateTab(name) {
-  const gen = name !== 'print';
+  const gen = name === 'gen' || name === 'rolle';
   document.getElementById('genview').hidden = !gen;
-  document.getElementById('printview').hidden = gen;
+  document.getElementById('printview').hidden = name !== 'print';
+  document.getElementById('zeichnungview').hidden = name !== 'zeichnung';
   for (const [n, id] of Object.entries(REITER))
     document.getElementById(id).setAttribute('aria-selected', String(n === name));
-  // Der ⓘ-Schalter wirkt nur aufs Formular — in den Druck-Empfehlungen
+  // Der ⓘ-Schalter wirkt nur aufs Formular — auf den anderen Seiten
   // stünde er wirkungslos herum.
   document.getElementById('hintsbtn').hidden = !gen;
   if (gen) {
@@ -142,12 +146,17 @@ function activateTab(name) {
     // Wird die 3D-Ansicht wieder sichtbar, muss der Renderer neu vermessen
     // (der Viewport war ausgeblendet → Größe 0).
     dispatchEvent(new Event('resize'));
+  } else if (name === 'zeichnung') {
+    oeffneZeichnung(bauteil);
   }
 }
 for (const [n, id] of Object.entries(REITER))
   document.getElementById(id).addEventListener('click', () => activateTab(n));
 
 initI18n();
+// Die Android-App läuft ohne Netz und hat die Zeichnungen nicht dabei.
+if (window.AndroidDownload) document.getElementById('tab-zeichnung').hidden = true;
+initZeichnung(() => activateTab(bauteil === 'rolle' ? 'rolle' : 'gen'));
 zeigeBauteil('ritzel');   // baut das Formular und blendet die Rollen-Gruppen aus
 setStaticTexts();
 initStep();               // Cloud-Build-Button verdrahten (eigene Werte)

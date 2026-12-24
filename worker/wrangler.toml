@@ -8,5 +8,5 @@ compatibility_date = "2024-11-01"
 # REPO und ALLOWED_ORIGIN sind unkritisch und stehen als Variablen hier.
 # ALLOWED_ORIGIN an deine Pages-URL anpassen (ohne abschliessenden Slash).
 [vars]
-REPO = "kaysiebke-cell/gates-cdx-kettenspanner-ritzel-generator-brompton"
-ALLOWED_ORIGIN = "https://kaysiebke-cell.github.io"
+REPO = "nullforge86/gates-cdx-kettenspanner-ritzel-generator-brompton"
+ALLOWED_ORIGIN = "https://nullforge86.github.io"

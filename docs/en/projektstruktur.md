@@ -25,6 +25,7 @@ One code base, four versions. To keep them apart, each version has its own folde
 | `freecad/zeichnung.py` | Technical drawing: views, section and dimensions taken from the CAD body. |
 | `freecad/zeichnung_blatt.py`, `zeichnung_export.py`, `zeichnung_sprache.py` | Placing and checking the dimensions, output as SVG, PDF and DXF, English texts. No FreeCAD import. |
 | `freecad/build_zeichnung.py` | Creates the drawing without a user interface. Used by the Linux app. |
+| `tools/zeichnungen_serie.py` | Draws the whole series for the web version (runs in `release-serie.yml`). |
 | `freecad/build_headless.py` | Builds STEP and STL without a GUI. Used by the release series in GitHub Actions and by the Linux app's STEP build. |
 | `worker/` | STEP relay (Cloudflare Worker) for cloud builds with custom values. Currently not running. |
 | `tools/` | Checks and helpers: `golden-test.mjs` (`npm test`), `dicht-test.mjs` (`npm run test:dicht`), `gen-readme.mjs` (`npm run docs`). |

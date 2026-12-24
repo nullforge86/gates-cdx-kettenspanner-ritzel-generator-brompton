@@ -8,9 +8,9 @@
 //
 // Erwartete Umgebungsvariablen (siehe worker/README.md):
 //   GITHUB_TOKEN    fein-granularer PAT: Repo + Actions (Read/Write)
-//   REPO            "owner/repo", z. B. "kaysiebke-cell/gates-cdx-..."
+//   REPO            "owner/repo", z. B. "nullforge86/gates-cdx-..."
 //   ALLOWED_ORIGIN  erlaubte Herkunft fuer CORS, z. B.
-//                   "https://kaysiebke-cell.github.io"
+//                   "https://nullforge86.github.io"
 //
 // Endpunkte:
 //   POST /build         { params: {...} }         -> { id }
@@ -25,8 +25,8 @@ const GH = 'https://api.github.com';
 // als Secret gesetzt werden muss. Nur noetig zu aendern, wenn Repo oder
 // Pages-Adresse anders sind — dann per Variable REPO / ALLOWED_ORIGIN im
 // Cloudflare-Dashboard ueberschreiben.
-const DEFAULT_REPO = 'kaysiebke-cell/gates-cdx-kettenspanner-ritzel-generator-brompton';
-const DEFAULT_ORIGIN = 'https://kaysiebke-cell.github.io';
+const DEFAULT_REPO = 'nullforge86/gates-cdx-kettenspanner-ritzel-generator-brompton';
+const DEFAULT_ORIGIN = 'https://nullforge86.github.io';
 const repoOf = (env) => env.REPO || DEFAULT_REPO;
 
 // Welche Bauteile darf der Endpunkt bauen? Alles andere wird abgewiesen —

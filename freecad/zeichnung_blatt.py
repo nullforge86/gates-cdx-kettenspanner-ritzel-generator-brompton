@@ -212,11 +212,12 @@ class Ansicht:
         b.masse.append({'ansicht': self.name, 'name': name, 'text': text, 'wert': gemessen})
 
     def hinweis(self, punkt, richtungen, text, laengen=(8, 11, 14, 18, 22, 27, 33, 40),
-                name='', wert=None, durch_kontur=False, weiter=0.0, pruefen=True):
+                name='', wert=None, durch_kontur=False, weiter=0.0, pruefen=True, notfalls=False):
         """Mass an einer Hinweislinie: Pfeil auf `punkt`, dann ein kurzer
         waagerechter Strich mit dem Text darueber. Probiert Richtungen (Grad)
         und Laengen durch und nimmt die erste kollisionsfreie Lage; `weiter`
-        verlaengert die Linie zusaetzlich."""
+        verlaengert die Linie zusaetzlich. notfalls = darf eine Kante kreuzen,
+        wenn es keine freie Lage gibt."""
         b = self.blatt
         if pruefen:
             self._pruefpunkt(punkt)
@@ -237,6 +238,9 @@ class Ansicht:
                     break
             if beste[0] == 0:
                 break
+        if beste[0] > 0 and notfalls and not durch_kontur:
+            self.hinweis(punkt, richtungen, text, laengen, name, wert, True, weiter, False)
+            return
         _, q, e, mitte = beste
         stil = 'HINWEIS' if durch_kontur else 'MASSLINIE'
         b.linie(a, q, stil, self)

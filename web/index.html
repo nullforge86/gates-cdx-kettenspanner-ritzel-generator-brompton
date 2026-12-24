@@ -28,6 +28,7 @@
 <nav id="tabs">
   <button class="tab" id="tab-gen" aria-selected="true">Ritzel</button>
   <button class="tab" id="tab-rolle" aria-selected="false">Spannrolle</button>
+  <button class="tab" id="tab-zeichnung" aria-selected="false">Technische Zeichnung</button>
   <button class="tab" id="tab-print" aria-selected="false">Druck-Empfehlungen</button>
   <!-- Klappt die Erklärtexte des Formulars auf und zu (shell.js). Sitzt in
        der Tab-Leiste statt in der Kopfzeile: dort kostet er keine Höhe,
@@ -81,6 +82,19 @@
     <div id="overlaynote"></div>
   </div>
 </main>
+<section id="zeichnungview" hidden>
+  <div id="zleiste">
+    <button id="zurueck"></button>
+    <label id="zteillbl" for="zteil"></label>
+    <select id="zteil"></select>
+    <span class="gruppe" id="zblaetter"></span>
+    <span class="gruppe"><button id="zminus">−</button><button id="zganz"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 4.5V1h3.5M8.5 1H12v3.5M12 8.5V12H8.5M4.5 12H1V8.5"/></svg></button><button id="zplus">+</button></span>
+    <a class="btn" id="zdxf" hidden></a>
+    <a class="btn" id="zpdf" hidden></a>
+  </div>
+  <div id="zstatus" role="status"></div>
+  <div id="zfeld"><div id="zblatt"></div></div>
+</section>
 <section id="printview" hidden></section>
 
 <!-- Zweigeteilt für schnellen Start:

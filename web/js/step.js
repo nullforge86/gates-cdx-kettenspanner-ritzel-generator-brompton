@@ -13,18 +13,19 @@
 // Alles hier hängt nur an fields.js + i18n.js (kein Three.js), damit der
 // STEP-Weg auch dann funktioniert, wenn der schwere 3D-Viewer nicht lädt.
 import { t } from './i18n.js';
-import { params, mitBuegel, DEFAULTS } from './fields.js';
+import { params, mitBuegel, defaults } from './fields.js';
 import { STEP_API } from './config.js';
 
 // STEP-Serie: Zähne 12–19 bei Standardwerten. Muss zur release-serie.yml passen.
-const SERIE_MIN = 12, SERIE_MAX = 19;
+export const SERIE_MIN = 12, SERIE_MAX = 19;
 const RELEASE_URL = (name) =>
   `https://github.com/nullforge86/gates-cdx-kettenspanner-ritzel-generator-brompton/releases/download/serie/${name}`;
 
-function istStandard(p) {
+export function istStandard(p, bauteil = 'ritzel') {
+  const std = defaults(bauteil);
   const abw = Object.keys(p).filter(
-    k => k !== 'zaehne' && Math.abs(p[k] - DEFAULTS[k]) > 1e-9);
-  return abw.length === 0 && p.zaehne >= SERIE_MIN && p.zaehne <= SERIE_MAX;
+    k => k !== 'zaehne' && Math.abs(p[k] - std[k]) > 1e-9);
+  return abw.length === 0 && (bauteil === 'rolle' || p.zaehne >= SERIE_MIN && p.zaehne <= SERIE_MAX);
 }
 
 const el = (id) => document.getElementById(id);

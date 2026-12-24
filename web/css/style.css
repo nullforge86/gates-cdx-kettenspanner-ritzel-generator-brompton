@@ -171,7 +171,7 @@ a.btn.primary, #stlbtn {
 /* Ausblenden erzwingen: die Author-Regel `main { display:flex }` würde
    sonst das UA-`[hidden]` (display:none) überstimmen, sodass die
    Generator-Ansicht trotz hidden-Attribut sichtbar bliebe. */
-#genview[hidden], #printview[hidden] { display: none; }
+#genview[hidden], #printview[hidden], #zeichnungview[hidden], .tab[hidden] { display: none; }
 #tabs {
   display: flex; align-items: center; justify-content: center; position: relative;
   padding: 6px 12px; background: var(--header); border-bottom: 1px solid var(--border);
@@ -190,6 +190,34 @@ a.btn.primary, #stlbtn {
 .tab[aria-selected="true"] {
   background: var(--accent); color: var(--accent-text); border-color: var(--accent);
 }
+
+/* ── Technische Zeichnung ─────────────────────────────────────────── */
+#zeichnungview { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--bg); }
+#zleiste { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; }
+#zleiste label { font-size: 14px; }
+/* globale Knopf-Regel (block/100%) zurücksetzen */
+#zleiste button, #zleiste a.btn, #zleiste select {
+  width: auto; display: inline-block; margin: 0; padding: 6px 12px; font-size: 14px;
+  background: var(--base); color: var(--text); border: 1px solid var(--border); border-radius: 3px;
+}
+#zleiste a.btn[hidden] { display: none; }
+#zleiste .gruppe { display: inline-flex; }
+#zleiste .gruppe button { border-radius: 0; margin-left: -1px; min-width: 36px; }
+#zleiste .gruppe button:first-child { border-radius: 3px 0 0 3px; margin-left: 0; }
+#zleiste .gruppe button:last-child { border-radius: 0 3px 3px 0; }
+#zleiste button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+#zdxf { margin-left: auto !important; }
+#zleiste #zpdf { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+#zstatus { padding: 0 12px 8px; font-size: 13px; color: var(--muted); white-space: pre-line; }
+/* Scrollbalken immer sichtbar: ein vergrößertes Blatt soll erkennbar
+   weitergehen. Das Blatt ist Papier und bleibt auch im Dunkeln weiß. */
+#zfeld {
+  flex: 1; min-height: 0; overflow: scroll; display: flex; background: #8a8a8a;
+  cursor: grab; user-select: none; -webkit-user-select: none; touch-action: pan-x pan-y;
+}
+#zfeld.zieht { cursor: grabbing; }
+#zblatt { margin: auto; padding: 14px; flex: none; box-sizing: content-box; }
+#zblatt svg { display: block; width: 100%; height: auto; box-shadow: 0 0 12px #0008; }
 
 /* ── Druck-Empfehlungen ───────────────────────────────────────────── */
 #printview {
@@ -305,6 +333,7 @@ a.btn.primary, #stlbtn {
   #hintsbtn { padding: 4px 10px; font-size: 17px; }   /* Daumenfläche */
   /* Schmal: Reiter links, ⓘ rechts im normalen Fluss — mittig bliebe kein Platz. */
   #tabs { justify-content: flex-start; }
+  .tab { padding: 6px 8px; font-size: 13px; }
   #hintsbtn { position: static; transform: none; margin-left: auto; }
   .row { margin: 6px 0; }
   .row label { font-size: 15px; }

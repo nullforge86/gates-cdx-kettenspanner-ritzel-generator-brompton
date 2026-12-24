@@ -25,7 +25,7 @@ install -d "$STAGE/DEBIAN" "$STAGE/usr/bin" "$STAGE/usr/lib/$PKG" \
 
 # Oberfläche: nur, was die Seite zur Laufzeit braucht
 cp -r web "$STAGE/usr/share/$PKG/web"
-rm -rf "$STAGE/usr/share/$PKG/web/buegel"
+rm -rf "$STAGE/usr/share/$PKG/web/buegel" "$STAGE/usr/share/$PKG/web/zeichnungen"
 
 install -m 755 linux/ritzel-generator.py "$STAGE/usr/lib/$PKG/ritzel-generator.py"
 install -m 644 linux/step_lokal.py "$STAGE/usr/lib/$PKG/step_lokal.py"

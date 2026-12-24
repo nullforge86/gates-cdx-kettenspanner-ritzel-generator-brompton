@@ -6,6 +6,15 @@ Der Worker ist ein kleiner, kostenloser Serverless-Dienst, mit dem die Web-Versi
 
 Ohne Worker läuft die Seite ganz normal. Bei eigenen Werten erscheint dann statt des Bau-Knopfs nur ein Hinweis, das STL lässt sich weiterhin herunterladen.
 
+## Läuft der Worker schon und nur die Adresse hat sich geändert
+
+Der Worker lässt nur Anfragen von der Adresse in `ALLOWED_ORIGIN` zu. Nach einem Umzug des GitHub-Kontos müssen im Cloudflare-Dashboard unter **Workers → ritzel-step → Settings → Variables** diese beiden Werte stimmen:
+
+- `REPO`: `nullforge86/gates-cdx-kettenspanner-ritzel-generator-brompton`
+- `ALLOWED_ORIGIN`: `https://nullforge86.github.io`
+
+Danach `STEP_API` in `web/js/config.js` eintragen (Schritt 3 unten).
+
 ## Einrichtung
 
 Einmalig, dauert etwa zehn Minuten.

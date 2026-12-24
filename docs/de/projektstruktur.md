@@ -25,6 +25,7 @@ Eine Codebasis, vier Versionen. Damit nichts durcheinandergerät, hat jede Versi
 | `freecad/zeichnung.py` | Technische Zeichnung: Ansichten, Schnitt und Maße aus dem CAD-Körper. |
 | `freecad/zeichnung_blatt.py`, `zeichnung_export.py`, `zeichnung_sprache.py` | Anordnung und Prüfung der Bemaßung, Ausgabe als SVG, PDF und DXF, englische Texte. Ohne FreeCAD-Import. |
 | `freecad/build_zeichnung.py` | Erstellt die Zeichnung ohne Oberfläche. Nutzt die Linux-App. |
+| `tools/zeichnungen_serie.py` | Zeichnet die ganze Serie für die Web-Version (läuft in `release-serie.yml`). |
 | `freecad/build_headless.py` | Baut STEP und STL ohne Oberfläche. Nutzen die Release-Serie in GitHub Actions und der STEP-Bau der Linux-App. |
 | `worker/` | STEP-Vermittler (Cloudflare Worker) für den Cloud-Bau mit eigenen Werten. Zurzeit nicht in Betrieb. |
 | `tools/` | Prüfungen und Hilfen: `golden-test.mjs` (`npm test`), `dicht-test.mjs` (`npm run test:dicht`), `gen-readme.mjs` (`npm run docs`). |

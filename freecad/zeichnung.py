@@ -909,7 +909,7 @@ class Zeichnung:
             return (c[0] + r * math.cos(math.radians(grad)), c[1] + r * math.sin(math.radians(grad)))
         w = 90.0 + math.degrees(t / 2) + 38.0
         a.hinweis(auf(kopf[0], self.r_kopf, w), [w, w + 8, w - 8, w + 16, w - 16, w - 24, w - 32, w + 24, w + 32, w + 40, w + 48], 'R' + zahl(self.r_kopf),
-                  name='Kopfradius', wert=self.r_kopf, laengen=(18, 22, 27, 33, 40))
+                  name='Kopfradius', wert=self.r_kopf, laengen=(18, 22, 27, 33, 40), notfalls=True)
         # Fussradius: Pfeil im Hohlraum der Luecke auf den Grund, durch den Mittelpunkt
         cf = (0.0, self.r_fussbahn)
         if self.flankenwinkel:

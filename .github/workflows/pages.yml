@@ -16,6 +16,11 @@ on:
       - "package.json"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
+  # Neue Zeichnungen aus dem Release-Bau auf die Seite bringen.
+  workflow_run:
+    workflows: ["Serie bauen & Release (Ritzel + Bügel, STL + STEP)"]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
@@ -28,6 +33,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -49,6 +55,17 @@ jobs:
         run: |
           V="${GITHUB_SHA::8}"
           sed -i "s/__V__/$V/g" web/index.html web/js/shell.bundle.js web/sw.js
+      # Fertige Zeichnungen aus dem Release "serie" (release-serie.yml). Fehlen
+      # sie, geht die Seite trotzdem online und zeigt im Reiter einen Hinweis.
+      - name: Technische Zeichnungen holen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release download serie --pattern zeichnungen.zip; then
+            unzip -q zeichnungen.zip -d web
+          else
+            echo "::warning::zeichnungen.zip fehlt im Release serie"
+          fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

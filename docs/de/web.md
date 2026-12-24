@@ -10,7 +10,7 @@
 
 Zahnprofil, Schmutzmulden, Riemenführung, Nabe und Lagersitze ändern sich sofort, wenn du einen Wert anpasst. Die 3D-Ansicht lässt sich mit Maus oder Finger drehen und zoomen.
 
-Oben gibt es die Reiter **Ritzel**, **Spannrolle** und **Druck-Empfehlungen**, daneben den Sprachumschalter **DE / EN**. Beim Wechseln bleiben deine Werte stehen, bis du die Seite neu lädst. Die Erklärungen zu den Feldern sind anfangs eingeklappt. Der Knopf **ⓘ** rechts in der Reiterleiste blendet sie ein und aus, und der Browser merkt sich die Einstellung für den nächsten Besuch.
+Oben gibt es die Reiter **Ritzel**, **Spannrolle**, **Technische Zeichnung** und **Druck-Empfehlungen**, daneben den Sprachumschalter **DE / EN**. Beim Wechseln bleiben deine Werte stehen, bis du die Seite neu lädst. Die Erklärungen zu den Feldern sind anfangs eingeklappt. Der Knopf **ⓘ** rechts in der Reiterleiste blendet sie ein und aus, und der Browser merkt sich die Einstellung für den nächsten Besuch.
 
 ## Herunterladen
 
@@ -21,6 +21,12 @@ Heruntergeladen wird nur das Ritzel. Setzt du das Häkchen **Mit Riemenschutz-B�
 Ein **STEP** mit exakten CAD-Verrundungen gibt es in der Web-Version nur für die Standardwerte. Für 12 bis 19 Zähne liegen fertige Dateien im Release „serie“. Für die Spannrolle gibt es kein fertiges STEP.
 
 Weichen deine Werte vom Standard ab, bietet die Seite nur das STL an. Der Cloud-Dienst, der dafür früher STEP-Dateien gebaut hat, ist zurzeit abgeschaltet. Eigene Werte als STEP bekommst du über die [Linux-App](linux-app.md) oder [FreeCAD](freecad.md).
+
+## Technische Zeichnung
+
+Der Reiter **Technische Zeichnung** zeigt das bemaßte Teil auf zwei oder drei Blättern, zum Speichern als PDF oder DXF. Es gibt sie für Ritzel mit 12 bis 19 Zähnen und für die Spannrolle, jeweils mit Standardwerten. Das Mausrad vergrößert, mit gedrückter Maustaste verschiebst du das Blatt, ein Doppelklick zeigt es wieder ganz. Steht die Seite auf Englisch, ist auch die Zeichnung englisch.
+
+GitHub zeichnet die Blätter mit FreeCAD, sobald sich am Bauteil etwas ändert. Zeichnungen mit eigenen Werten erstellt die [Linux-App](linux-app.md#technische-zeichnung).
 
 ## Als App installieren
 

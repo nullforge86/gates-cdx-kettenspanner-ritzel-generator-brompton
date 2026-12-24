@@ -76,6 +76,21 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Technische Zeichnungen: network-first. Sie kommen nach dem Release-Bau neu
+  // auf die Seite, ohne dass sich der Commit (und damit der Cache) ändert.
+  if (url.pathname.includes('/zeichnungen/')) {
+    event.respondWith((async () => {
+      try {
+        const net = await fetch(req);
+        if (net.ok) (await caches.open(CACHE)).put(req, net.clone());
+        return net;
+      } catch (e) {
+        return (await caches.match(req)) || Response.error();
+      }
+    })());
+    return;
+  }
+
   // Statische Assets (JS-Bundles, Icons, CSS): cache-first mit
   // Hintergrund-Aktualisierung (stale-while-revalidate).
   event.respondWith((async () => {

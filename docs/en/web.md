@@ -10,7 +10,7 @@
 
 Tooth profile, dirt pockets, belt guide, hub and bearing seats update the moment you change a value. You can rotate and zoom the 3D view with mouse or finger.
 
-At the top are the tabs **Sprocket**, **Idler roller** and **Print guide**, next to the **DE / EN** language switch. Your values stay when you switch, until you reload the page. The explanations for each field start out collapsed. The **ⓘ** button at the right of the tab bar shows and hides them, and the browser remembers your choice for next time.
+At the top are the tabs **Sprocket**, **Idler roller**, **Technical drawing** and **Print guide**, next to the **DE / EN** language switch. Your values stay when you switch, until you reload the page. The explanations for each field start out collapsed. The **ⓘ** button at the right of the tab bar shows and hides them, and the browser remembers your choice for next time.
 
 ## Downloads
 
@@ -21,6 +21,12 @@ Only the sprocket is downloaded. Tick **With belt guard** and the guard appears 
 A **STEP** file with exact CAD fillets is only available for the standard values in the web version. Ready-made files for 12 to 19 teeth sit in the "serie" release. There is no ready-made STEP for the idler roller.
 
 Once your values differ from the standard, the page offers only the STL. The cloud service that used to build STEP files for custom values is switched off for now. To get your own values as STEP, use the [Linux app](linux-app.md) or [FreeCAD](freecad.md).
+
+## Technical drawing
+
+The **Technical drawing** tab shows the dimensioned part on two or three sheets, ready to save as PDF or DXF. It covers sprockets with 12 to 19 teeth and the idler roller, each with the standard values. The mouse wheel zooms, holding the mouse button moves the sheet, and a double click shows the whole sheet again. When the page is set to English, the drawing is in English too.
+
+GitHub draws the sheets with FreeCAD whenever the part changes. For drawings with your own values, use the [Linux app](linux-app.md#technical-drawing).
 
 ## Install as app
 

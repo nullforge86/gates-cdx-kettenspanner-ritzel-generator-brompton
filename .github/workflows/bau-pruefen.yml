@@ -74,6 +74,10 @@ jobs:
         run: |
           PARAMS_JSON='{"bauteil": "rolle"}' freecadcmd freecad/build_headless.py
 
+      # Bricht ab, wenn die Zeichnung fehlt oder die Blattprüfung etwas findet.
+      - name: Technische Zeichnung (z=14 und Spannrolle)
+        run: python3 tools/zeichnungen_serie.py zeichnungen 14 rolle
+
       # Ein leeres oder winziges STEP wäre auch "erfolgreich" gebaut — darum
       # die Dateien selbst noch einmal ansehen.
       - name: Ergebnisdateien prüfen

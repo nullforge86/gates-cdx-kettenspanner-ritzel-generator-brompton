@@ -17,6 +17,8 @@ package-lock.json
 # nicht committet (siehe .github/workflows/pages.yml).
 web/js/shell.bundle.js
 web/js/viewer.bundle.js
+# Kommen im Pages-Workflow aus dem Release "serie".
+web/zeichnungen/
 
 # Android-Build
 android/build/

@@ -18,6 +18,11 @@ on:
       - "freecad/rolle_generator.py"
       - "freecad/rolle_geometrie.py"
       - "freecad/ritzel_params.py"
+      - "freecad/build_zeichnung.py"
+      - "freecad/zeichnung*.py"
+      - "freecad/speichen_geometrie.py"
+      - "freecad/zahnprofil.py"
+      - "tools/zeichnungen_serie.py"
 
 permissions:
   contents: write               # nötig, um das Release zu aktualisieren
@@ -85,3 +90,15 @@ jobs:
             output/riemenschutz_z*.stl
             output/cdx_ritzel_buegel_z*_step.zip
           fail_on_unmatched_files: true
+
+      # Nach dem Release, damit ein Fehler beim Zeichnen STEP und STL nicht
+      # aufhält. pages.yml holt sich die ZIP danach auf die Web-Seite.
+      - name: Technische Zeichnungen (Standardwerte, deutsch und englisch)
+        run: python3 tools/zeichnungen_serie.py zeichnungen
+
+      - name: Zeichnungen ins Release laden
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          zip -qr zeichnungen.zip zeichnungen
+          gh release upload serie zeichnungen.zip --clobber
