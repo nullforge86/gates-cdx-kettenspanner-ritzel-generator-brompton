@@ -12,7 +12,7 @@ Eine Codebasis, vier Versionen. Damit nichts durcheinandergerät, hat jede Versi
 | `web/` | **Web-Version** und zugleich der Rechenkern für Android-App und Linux-App. |
 | `web/js/geometry.js` | Geometrie der Live-Vorschau (Ritzel, Spannrolle). |
 | `web/js/csg.js` | Boolesche Operationen mit `manifold-3d` (WebAssembly). Liefert geschlossene Körper. |
-| `web/js/step.js` | STEP-Download: fertige ZIP aus dem Release. Den Cloud-Bau für eigene Werte gibt es im Code noch, er ist aber abgeschaltet (`STEP_API` in `web/js/config.js` ist leer). |
+| `web/js/step.js` | STEP-Download: fertige Dateien aus dem Release, eigene Werte über den Vermittler in `worker/` (Adresse in `web/js/config.js`). |
 | `web/js/print-data.js` | Inhalt des Reiters Druck-Empfehlungen und der Seite [3D-Druck](3d-druck.md). |
 | `web/js/zahnprofil.js`, `speichen.js` | Gemeinsame Kontur-Mathematik. `npm test` hält sie gleich mit der Python-Seite. |
 | `android/` | **Android-App** (Kotlin-WebView, kopiert `web/` ins App-Paket). |
@@ -27,7 +27,7 @@ Eine Codebasis, vier Versionen. Damit nichts durcheinandergerät, hat jede Versi
 | `freecad/build_zeichnung.py` | Erstellt die Zeichnung ohne Oberfläche. Nutzt die Linux-App. |
 | `tools/zeichnungen_serie.py` | Zeichnet die ganze Serie für die Web-Version (läuft in `release-serie.yml`). |
 | `freecad/build_headless.py` | Baut STEP und STL ohne Oberfläche. Nutzen die Release-Serie in GitHub Actions und der STEP-Bau der Linux-App. |
-| `worker/` | STEP-Vermittler (Cloudflare Worker) für den Cloud-Bau mit eigenen Werten. Zurzeit nicht in Betrieb. |
+| `worker/` | STEP-Vermittler (Cloudflare Worker) für den Cloud-Bau mit eigenen Werten. |
 | `tools/` | Prüfungen und Hilfen: `golden-test.mjs` (`npm test`), `dicht-test.mjs` (`npm run test:dicht`), `gen-readme.mjs` (`npm run docs`). |
 | `.github/workflows/` | Veröffentlichung der Webseite, Bau der APK und der Release-Serie, Prüfungen. |
 | `bilder/`, `docs/` | Bilder und diese Dokumentation. |

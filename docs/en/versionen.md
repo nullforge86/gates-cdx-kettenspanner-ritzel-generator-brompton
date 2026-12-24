@@ -25,6 +25,6 @@ All four versions produce the same sprocket. They differ in **where they run** a
 - On the go and offline: **Android app**.
 - Exact fillets, your own changes to the solid, STEP straight from CAD: **FreeCAD**.
 
-**STEP with your own values:** The web version used to send custom values to a cloud service that built the STEP file. That service is switched off for now. If you need a STEP file with your own dimensions, use the Linux app or FreeCAD.
+**STEP with your own values:** The web version has them built on GitHub, which takes a few minutes. The Linux app and FreeCAD build them right on your computer.
 
 The web version, the Android app and the Linux app share **the same calculation core** in `web/`. A change there affects all three. FreeCAD has its own Python code and shares only `params.json` with the others.

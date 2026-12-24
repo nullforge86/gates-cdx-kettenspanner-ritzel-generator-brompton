@@ -18,9 +18,9 @@ The **STL** always comes straight from the browser, whatever values you entered.
 
 Only the sprocket is downloaded. Tick **With belt guard** and the guard appears in the preview, and you get sprocket and guard together as a ZIP. This applies to STL and STEP.
 
-A **STEP** file with exact CAD fillets is only available for the standard values in the web version. Ready-made files for 12 to 19 teeth sit in the "serie" release. There is no ready-made STEP for the idler roller.
+A **STEP** file with exact CAD fillets is available right away for the standard values: ready-made files for 12 to 19 teeth sit in the "serie" release.
 
-Once your values differ from the standard, the page offers only the STL. The cloud service that used to build STEP files for custom values is switched off for now. To get your own values as STEP, use the [Linux app](linux-app.md) or [FreeCAD](freecad.md).
+Once your values differ from the standard, the **Build STEP for these values** button appears. GitHub then builds the file with FreeCAD, which takes a few minutes. Keep the page open meanwhile, the download starts by itself. This also works for the idler roller. To build without waiting and without internet, use the [Linux app](linux-app.md) or [FreeCAD](freecad.md).
 
 ## Technical drawing
 

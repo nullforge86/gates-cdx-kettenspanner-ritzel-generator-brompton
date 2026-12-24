@@ -18,9 +18,9 @@ Das **STL** kommt immer direkt aus dem Browser, egal welche Werte du eingetragen
 
 Heruntergeladen wird nur das Ritzel. Setzt du das Häkchen **Mit Riemenschutz-Bügel**, erscheint der Bügel in der Vorschau, und du bekommst Ritzel und Bügel zusammen als ZIP. Das gilt für STL und STEP.
 
-Ein **STEP** mit exakten CAD-Verrundungen gibt es in der Web-Version nur für die Standardwerte. Für 12 bis 19 Zähne liegen fertige Dateien im Release „serie“. Für die Spannrolle gibt es kein fertiges STEP.
+Ein **STEP** mit exakten CAD-Verrundungen gibt es für die Standardwerte sofort: Für 12 bis 19 Zähne liegen fertige Dateien im Release „serie“.
 
-Weichen deine Werte vom Standard ab, bietet die Seite nur das STL an. Der Cloud-Dienst, der dafür früher STEP-Dateien gebaut hat, ist zurzeit abgeschaltet. Eigene Werte als STEP bekommst du über die [Linux-App](linux-app.md) oder [FreeCAD](freecad.md).
+Weichen deine Werte vom Standard ab, erscheint der Knopf **STEP für diese Werte bauen**. GitHub baut die Datei dann mit FreeCAD, das dauert ein paar Minuten. Lass die Seite so lange offen, der Download startet von selbst. Das gilt auch für die Spannrolle. Ohne Wartezeit und ohne Internet geht es mit der [Linux-App](linux-app.md) oder [FreeCAD](freecad.md).
 
 ## Technische Zeichnung
 

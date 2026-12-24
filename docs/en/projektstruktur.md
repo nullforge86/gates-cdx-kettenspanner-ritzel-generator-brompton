@@ -12,7 +12,7 @@ One code base, four versions. To keep them apart, each version has its own folde
 | `web/` | **Web version**, and at the same time the calculation core for the Android app and the Linux app. |
 | `web/js/geometry.js` | Geometry for the live preview (sprocket, idler roller). |
 | `web/js/csg.js` | Boolean operations with `manifold-3d` (WebAssembly). Produces closed solids. |
-| `web/js/step.js` | STEP download: ready-made ZIP from the release. The cloud build for custom values is still in the code but switched off (`STEP_API` in `web/js/config.js` is empty). |
+| `web/js/step.js` | STEP download: ready-made files from the release, custom values through the relay in `worker/` (address in `web/js/config.js`). |
 | `web/js/print-data.js` | Content of the Print guide tab and of the [3D printing](3d-druck.md) page. |
 | `web/js/zahnprofil.js`, `speichen.js` | Shared contour maths. `npm test` keeps it in line with the Python side. |
 | `android/` | **Android app** (Kotlin WebView that copies `web/` into the app package). |
@@ -27,7 +27,7 @@ One code base, four versions. To keep them apart, each version has its own folde
 | `freecad/build_zeichnung.py` | Creates the drawing without a user interface. Used by the Linux app. |
 | `tools/zeichnungen_serie.py` | Draws the whole series for the web version (runs in `release-serie.yml`). |
 | `freecad/build_headless.py` | Builds STEP and STL without a GUI. Used by the release series in GitHub Actions and by the Linux app's STEP build. |
-| `worker/` | STEP relay (Cloudflare Worker) for cloud builds with custom values. Currently not running. |
+| `worker/` | STEP relay (Cloudflare Worker) for cloud builds with custom values. |
 | `tools/` | Checks and helpers: `golden-test.mjs` (`npm test`), `dicht-test.mjs` (`npm run test:dicht`), `gen-readme.mjs` (`npm run docs`). |
 | `.github/workflows/` | Publishing the website, building the APK and the release series, checks. |
 | `bilder/`, `docs/` | Images and this documentation. |

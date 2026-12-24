@@ -15,7 +15,7 @@
 // Endpunkte:
 //   POST /build         { params: {...} }         -> { id }
 //   GET  /status?id=ID                            -> { done, status, conclusion }
-//   GET  /result?id=ID                            -> STEP-ZIP (Download)
+//   GET  /result?id=ID&name=DATEI.zip             -> STEP-ZIP (Download)
 
 const WORKFLOW = 'build-ritzel.yml';
 const REF = 'main';
@@ -83,6 +83,8 @@ function reinigeParams(roh) {
     // `bauteil` ist kein Mass, sondern die Weiche im Bau-Skript: nur bekannte
     // Werte durchlassen, sonst faellt der Bau auf das Ritzel zurueck.
     if (BAUTEILE.includes(roh.bauteil)) out.bauteil = roh.bauteil;
+    // Buegel mitbauen? Ohne Angabe ja (build_headless.py).
+    if (typeof roh.buegel === 'boolean') out.buegel = roh.buegel;
     for (const [k, r] of Object.entries(RANGES)) {
       if (!(k in roh)) continue;
       let v = Number(roh[k]);
@@ -111,11 +113,15 @@ const ghHeaders = (env) => ({
 
 // Lauf ueber die client_id im run-name wiederfinden ("Ritzel bauen <id>").
 async function findeLauf(env, id) {
+  if (id.length < 30) return null;     // leere oder verkürzte Kennung passt sonst auf fremde Läufe
   const url = `${GH}/repos/${repoOf(env)}/actions/workflows/${WORKFLOW}/runs?event=workflow_dispatch&per_page=40`;
   const r = await fetch(url, { headers: ghHeaders(env) });
   if (!r.ok) return null;
   const data = await r.json();
-  return (data.workflow_runs || []).find(run => (run.name || '').includes(id)) || null;
+  // Beim Workflow-Filter steht der run-name in display_title; name ist je nach
+  // API-Fassung der Name des Workflows.
+  return (data.workflow_runs || []).find(
+    run => `${run.name || ''} ${run.display_title || ''}`.includes(id)) || null;
 }
 
 export default {
@@ -132,7 +138,7 @@ export default {
       if (request.method === 'POST' && url.pathname === '/build') {
         const body = await request.json().catch(() => ({}));
         const params = reinigeParams(body.params);
-        const masse = Object.keys(params).filter(k => k !== 'bauteil');
+        const masse = Object.keys(params).filter(k => k !== 'bauteil' && k !== 'buegel');
         if (masse.length === 0)
           return new Response(JSON.stringify({ error: 'keine gueltigen Parameter' }),
             { status: 400, headers: jsonHeaders(origin) });
@@ -172,6 +178,8 @@ export default {
       // ── Ergebnis (STEP-ZIP) durchreichen ──
       if (request.method === 'GET' && url.pathname === '/result') {
         const id = url.searchParams.get('id') || '';
+        const wunsch = url.searchParams.get('name') || '';
+        const name = /^[a-z0-9_]{1,80}\.zip$/.test(wunsch) ? wunsch : 'cdx_step.zip';
         const lauf = await findeLauf(env, id);
         if (!lauf || lauf.status !== 'completed' || lauf.conclusion !== 'success')
           return new Response(JSON.stringify({ error: 'nicht fertig' }),
@@ -203,7 +211,7 @@ export default {
         return new Response(zip.body, {
           headers: {
             'Content-Type': 'application/zip',
-            'Content-Disposition': 'attachment; filename="cdx_ritzel_buegel_custom_step.zip"',
+            'Content-Disposition': `attachment; filename="${name}"`,
             'Access-Control-Allow-Origin': origin,
           },
         });

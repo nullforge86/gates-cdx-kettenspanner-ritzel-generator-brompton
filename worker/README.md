@@ -1,6 +1,6 @@
 # STEP-Vermittler (Cloudflare Worker)
 
-> **Stand: abgeschaltet.** In `web/js/config.js` ist `STEP_API` leer, die Web-Version bietet für eigene Werte deshalb nur das STL an. STEP mit eigenen Werten bauen zurzeit die Linux-App (lokal mit FreeCAD) und das FreeCAD-Bedienfeld. Die Anleitung unten beschreibt, wie man den Dienst wieder in Betrieb nimmt.
+> **Stand: in Betrieb.** Die Adresse steht in `web/js/config.js` (`STEP_API`). Ist sie leer, bietet die Web-Version für eigene Werte nur das STL an.
 
 Der Worker ist ein kleiner, kostenloser Serverless-Dienst, mit dem die Web-Version STEP-Dateien für eigene Werte bauen lassen kann. Er verwahrt einen GitHub-Token als Secret, denn der darf nie in die öffentliche Webseite. Damit startet er den Actions-Bau `build-ritzel.yml` mit den gewählten Werten, wartet auf das Ergebnis und reicht das STEP-ZIP mit Ritzel und Bügel an den Browser weiter.
 
@@ -8,12 +8,7 @@ Ohne Worker läuft die Seite ganz normal. Bei eigenen Werten erscheint dann stat
 
 ## Läuft der Worker schon und nur die Adresse hat sich geändert
 
-Der Worker lässt nur Anfragen von der Adresse in `ALLOWED_ORIGIN` zu. Nach einem Umzug des GitHub-Kontos müssen im Cloudflare-Dashboard unter **Workers → ritzel-step → Settings → Variables** diese beiden Werte stimmen:
-
-- `REPO`: `nullforge86/gates-cdx-kettenspanner-ritzel-generator-brompton`
-- `ALLOWED_ORIGIN`: `https://nullforge86.github.io`
-
-Danach `STEP_API` in `web/js/config.js` eintragen (Schritt 3 unten).
+Der Worker lässt nur Anfragen von der Adresse in `ALLOWED_ORIGIN` zu. Nach einem Umzug des GitHub-Kontos `REPO` und `ALLOWED_ORIGIN` in `wrangler.toml` anpassen und den Worker neu veröffentlichen (Schritt 2). Der GitHub-Token bleibt dabei erhalten. Dasselbe gilt, wenn neue Felder dazukommen: Der Worker lässt nur durch, was in `RANGES` steht.
 
 ## Einrichtung
 
@@ -59,7 +54,7 @@ Nach Commit und Push veröffentlicht GitHub Pages die Seite neu. Bei abweichende
 
 1. Der Browser schickt `POST /build` mit `{ params }`. Der Worker prüft die Werte, startet den Bau und gibt eine `id` zurück.
 2. Der Browser fragt `GET /status?id=…` ab, bis der Bau fertig ist.
-3. Der Browser lädt `GET /result?id=…`. Der Worker holt das Artefakt `step-download` und gibt es als ZIP weiter.
+3. Der Browser lädt `GET /result?id=…&name=….zip`. Der Worker holt das Artefakt `step-download` und gibt es als ZIP weiter.
 
 Ein Bau dauert typischerweise zwei bis fünf Minuten.
 

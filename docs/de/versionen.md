@@ -25,6 +25,6 @@ Alle vier Versionen erzeugen dasselbe Ritzel. Sie unterscheiden sich darin, **wo
 - Unterwegs und offline: **Android-App**.
 - Exakte Verrundungen, eigene Änderungen am Körper, STEP direkt aus dem CAD: **FreeCAD**.
 
-**STEP mit eigenen Werten:** Die Web-Version konnte eigene Werte früher über einen Cloud-Dienst als STEP bauen lassen. Dieser Dienst ist zurzeit abgeschaltet. Wer eine STEP-Datei mit eigenen Maßen braucht, nimmt die Linux-App oder FreeCAD.
+**STEP mit eigenen Werten:** Die Web-Version lässt sie auf GitHub bauen, das dauert ein paar Minuten. Die Linux-App und FreeCAD bauen sie direkt auf deinem Rechner.
 
 Web-Version, Android-App und Linux-App rechnen mit **demselben Kern** aus `web/`. Ändert sich dort etwas, betrifft das alle drei. FreeCAD hat eigenen Python-Code und teilt mit den anderen nur `params.json`.

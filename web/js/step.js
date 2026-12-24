@@ -128,6 +128,10 @@ async function buildCustomStep() {
   const rolle = aktivesBauteil === 'rolle';
   const p = params(aktivesBauteil);
   if (rolle) p.bauteil = 'rolle';
+  else p.buegel = mitBuegel();
+  const name = rolle
+    ? `spannrolle_d${p.rolle_d.toFixed(0)}_b${p.rolle_b.toFixed(0)}_step.zip`
+    : `cdx_ritzel${p.buegel ? '_buegel' : ''}_z${p.zaehne}_custom_step.zip`;
   building = true;
   if (bbtn) bbtn.disabled = true;
   setStatus(t('step_queued'));
@@ -162,10 +166,8 @@ async function buildCustomStep() {
     // 3) Download anstoßen (der Worker liefert die ZIP mit Content-Disposition)
     setStatus(t('step_done'));
     const a = document.createElement('a');
-    a.href = `${STEP_API}/result?id=${encodeURIComponent(id)}`;
-    a.download = rolle
-      ? `spannrolle_d${p.rolle_d.toFixed(0)}_b${p.rolle_b.toFixed(0)}_step.zip`
-      : `cdx_ritzel_buegel_z${p.zaehne}_custom_step.zip`;
+    a.href = `${STEP_API}/result?id=${encodeURIComponent(id)}&name=${name}`;
+    a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
   } catch (e) {
     console.error('STEP-Build fehlgeschlagen:', e);

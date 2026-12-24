@@ -1,4 +1,3 @@
-// Cloud-STEP-Build fuer eigene Werte.
-// Leer = deaktiviert; STL-Downloads und fertige STEP-Release-Dateien bleiben verfuegbar.
-// Erst nach erfolgreichem Deployment eines erreichbaren Workers wieder aktivieren.
-export const STEP_API = '';
+// Cloud-STEP-Bau fuer eigene Werte: Adresse des Vermittlers (worker/).
+// Leer = abgeschaltet; STL und fertige STEP-Dateien aus dem Release bleiben.
+export const STEP_API = 'https://ritzel-step.kaysiebke.workers.dev';
