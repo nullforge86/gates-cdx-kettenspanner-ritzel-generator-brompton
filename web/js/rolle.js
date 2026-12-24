@@ -91,8 +91,9 @@ export function profil(p) {
   const k = kantenRadius(p);
   const L = p.rolle_b / 2;
   const rB = Math.max(r.rBohrung, 0.1);
-  const rS = Math.max(r.rLager, rB);
-  const t = Math.min(p.lager_t, L / 2);
+  let rS = Math.max(r.rLager, rB);
+  let t = Math.min(p.lager_t, L / 2);
+  if (rS - rB < 1e-6 || t < 1e-6) { rS = rB; t = 0; }   // ohne Lagersitz: glatte Bohrung bis zur Stirn
   const rA = r.rAussen;
   const H = Math.PI / 2;
 
@@ -114,7 +115,9 @@ export function profil(p) {
     seg.push(linie([rA, L], [rS, L]));
   }
   seg.push(linie([rS, L], [rS, L - t]));   // Senkungswand oben, schließt den Umlauf
-  return seg;
+  // Ohne Senkung fallen deren Kanten auf einen Punkt zusammen; daraus kann
+  // FreeCAD keine Linie bauen
+  return seg.filter((g) => g.typ !== 'linie' || Math.hypot(g.p0[0] - g.p1[0], g.p0[1] - g.p1[1]) > 1e-9);
 }
 
 // Volumen des vollen Rings ohne Speichen [mm³] — Kranz plus Nabe plus Steg,

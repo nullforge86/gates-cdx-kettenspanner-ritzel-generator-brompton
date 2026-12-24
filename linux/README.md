@@ -13,7 +13,9 @@ Gerechnet wird mit der Logik aus `../web/`. Sie läuft im Hintergrund, die Oberf
 |---|---|
 | `ritzel-generator.py` | Die Anwendung |
 | `step_lokal.py` | Lokaler STEP-Bau mit FreeCAD, ohne GTK und dadurch testbar |
-| `test_step_lokal.py` | Tests dazu: `python3 -m unittest discover -s linux -p 'test_*.py'` |
+| `zeichnung_ansicht.py` | Reiter „Technische Zeichnung“: Anzeige, PDF und DXF speichern |
+| `test_zeichnung.py` | Tests für Blatt, Blattprüfung und Export der Zeichnung |
+| `test_step_lokal.py` | Tests zum STEP-Bau: `python3 -m unittest discover -s linux -p 'test_*.py'` |
 | `bauen-deb.sh` | Baut das Paket `dist/ritzel-generator_<version>_all.deb` |
 | `freecad-starter/` | Doppelklick-Starter für die FreeCAD-Version (`../freecad/`) |
 

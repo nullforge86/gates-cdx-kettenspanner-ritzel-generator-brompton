@@ -108,6 +108,8 @@ const ROLLEN_VARIANTEN = [
   ['drei breite Speichen',     { speichen_n: 3, speichen_b: 7.0 }],
   ['kleine Rolle (Ø30)',       { rolle_d: 30 }],              // Ring zu schmal
   ['grosse Rolle (Ø52)',       { rolle_d: 52, speichen_n: 6 }],
+  ['ohne Lagersitz',           { lager_d: 0 }],
+  ['Lagersitz ohne Tiefe',     { lager_t: 0 }],
   ['dicker Kranz',             { rolle_wand: 6.0 }],
   ['duenner Kranz',            { rolle_wand: 1.5 }],
   ['dicke Nabe',               { nabe_d: 26 }],

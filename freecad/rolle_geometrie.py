@@ -113,6 +113,8 @@ def profil(p):
     r_b = max(r['r_bohrung'], 0.1)
     r_s = max(r['r_lager'], r_b)
     t = min(p['lager_t'], L / 2.0)
+    if r_s - r_b < 1e-6 or t < 1e-6:
+        r_s, t = r_b, 0.0           # ohne Lagersitz: glatte Bohrung bis zur Stirn
     r_a = r['r_aussen']
     H = math.pi / 2.0
 
@@ -133,7 +135,9 @@ def profil(p):
         seg.append(_linie((r_a, -L), (r_a, L)))
         seg.append(_linie((r_a, L), (r_s, L)))
     seg.append(_linie((r_s, L), (r_s, L - t)))   # schliesst den Umlauf
-    return seg
+    # Ohne Senkung fallen deren Kanten auf einen Punkt zusammen; daraus kann
+    # FreeCAD keine Linie bauen
+    return [g for g in seg if g['typ'] != 'linie' or math.dist(g['p0'], g['p1']) > 1e-9]
 
 
 def voll_volumen(p):

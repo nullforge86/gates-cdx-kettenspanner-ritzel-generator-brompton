@@ -70,12 +70,12 @@ def beschreibe(freecad):
     return f'Flatpak {FLATPAK_ID}' if art == 'flatpak' else befehl[0]
 
 
-def bereite_arbeit(quellen, basis):
+def bereite_arbeit(quellen, basis, vorsatz='step-'):
     """Kopiert Bau-Skripte und params.json in einen eigenen Ordner unter
     `basis`. So braucht ein Flatpak-FreeCAD nur Zugriff auf diesen einen
     Ordner, und /usr/share muss in der Sandbox nicht sichtbar sein."""
     os.makedirs(basis, exist_ok=True)
-    arbeit = tempfile.mkdtemp(prefix='step-', dir=basis)
+    arbeit = tempfile.mkdtemp(prefix=vorsatz, dir=basis)
     ziel = os.path.join(arbeit, 'freecad')
     os.makedirs(ziel)
     for datei in glob.glob(os.path.join(quellen, '*.py')):
@@ -85,15 +85,17 @@ def bereite_arbeit(quellen, basis):
     return arbeit
 
 
-def befehl(freecad, arbeit, params):
+def befehl(freecad, arbeit, params, skript='build_headless.py'):
     """Befehlszeile und zusätzliche Umgebungsvariablen für den Bau."""
-    skript = os.path.join(arbeit, 'freecad', 'build_headless.py')
+    skript = os.path.join(arbeit, 'freecad', skript)
     env = {'PARAMS_JSON': json.dumps(params),
            'OUTPUT_DIR': os.path.join(arbeit, 'output'),
            'REPO_DIR': os.path.join(arbeit, 'freecad')}
     art, cmd = freecad
     if art == 'flatpak':
-        argv = ['flatpak', 'run', '--command=sh', f'--filesystem={arbeit}']
+        # die-with-parent: Abbrechen beendet auch FreeCAD in der Sandbox, sonst
+        # rechnete es unsichtbar weiter
+        argv = ['flatpak', 'run', '--command=sh', '--die-with-parent', f'--filesystem={arbeit}']
         argv += [f'--env={k}={v}' for k, v in env.items()]
         argv += [FLATPAK_ID, '-c', _FLATPAK_SH, 'sh', skript]
         return argv, {}
@@ -106,6 +108,31 @@ def dateiname(params):
         return f"spannrolle_d{params['rolle_d']:.0f}_b{params['rolle_b']:.0f}_step.zip"
     teil = 'ritzel_buegel' if params.get('buegel', True) else 'ritzel'
     return f"cdx_{teil}_z{int(params['zaehne'])}_step.zip"
+
+
+def zeichnungsname(params, endung):
+    if params.get('bauteil') == 'rolle':
+        return f"spannrolle_d{params['rolle_d']:.0f}_b{params['rolle_b']:.0f}_zeichnung.{endung}"
+    return f"cdx_ritzel_z{int(params['zaehne'])}_zeichnung.{endung}"
+
+
+def lies_zeichnung(arbeit):
+    """Ergebnis von build_zeichnung.py: Bericht und die Blätter als SVG-Text.
+    None, wenn etwas davon fehlt."""
+    ordner = os.path.join(arbeit, 'output')
+    try:
+        with open(os.path.join(ordner, 'bericht.json'), encoding='utf-8') as f:
+            bericht = json.load(f)
+        blaetter = []
+        for datei in sorted(glob.glob(os.path.join(ordner, 'blatt_*.svg'))):
+            with open(datei, encoding='utf-8') as f:
+                blaetter.append(f.read())
+        dateien = {e: os.path.join(ordner, 'zeichnung.' + e) for e in ('pdf', 'dxf')}
+        if not blaetter or not all(os.path.getsize(d) > 0 for d in dateien.values()):
+            return None
+    except (OSError, ValueError):
+        return None
+    return {'bericht': bericht, 'blaetter': blaetter, 'dateien': dateien}
 
 
 def packe_step(arbeit, zielpfad):

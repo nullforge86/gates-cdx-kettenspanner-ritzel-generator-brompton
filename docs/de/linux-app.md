@@ -10,13 +10,26 @@ Ein eigenständiges **GTK-Programm** für Linux Mint und Cinnamon. Formular, Rei
 
 Gerechnet wird mit derselben Logik wie in der Web-Version. Sie läuft unsichtbar im Hintergrund, die Oberfläche holt sich die Felder von dort. Nur die 3D-Vorschau ist eine eingebettete WebView.
 
-Die Reiter sind dieselben wie im Web: Ritzel, Spannrolle und Druck-Empfehlungen. Dazu kommen die Sprachwahl DE/EN und ein Schalter für die Erklärungen. Heruntergeladene Dateien, also STL und STEP, landen in `~/Downloads`. Startest du das Programm ein zweites Mal, holt es einfach das offene Fenster nach vorn.
+Die Reiter sind dieselben wie im Web: Ritzel, Spannrolle und Druck-Empfehlungen. Zusätzlich gibt es hier den Reiter **Technische Zeichnung**. Dazu kommen die Sprachwahl DE/EN und ein Schalter für die Erklärungen. Heruntergeladene Dateien, also STL und STEP, landen in `~/Downloads`. Startest du das Programm ein zweites Mal, holt es einfach das offene Fenster nach vorn.
 
 ## STEP lokal mit FreeCAD
 
 Die Linux-App baut STEP-Dateien selbst, und zwar mit dem installierten FreeCAD und derselben Baulogik wie die FreeCAD-Version (`freecad/build_headless.py`). Dafür braucht es weder Internet noch einen Cloud-Dienst, und die Werte sind frei wählbar. Gebaut wird das Ritzel oder die Spannrolle, mit dem Häkchen **Mit Riemenschutz-Bügel** auch der Bügel zum Ritzel.
 
 FreeCAD muss dafür installiert sein, zum Beispiel mit `flatpak install flathub org.freecad.FreeCAD`. Mit Verrundungen dauert ein Bau einige Minuten. Solange er läuft, kannst du ihn über denselben Knopf abbrechen. Geht etwas schief, steht das Protokoll in `~/.cache/ritzel-generator/letzter-step-bau.log`.
+
+## Technische Zeichnung
+
+Der Reiter **Technische Zeichnung** baut das Ritzel oder die Spannrolle mit FreeCAD und zeichnet das Teil auf zwei Blätter im Format A3. Oben links wählst du **Ritzel** oder **Spannrolle**, vorgewählt ist das Teil, dessen Reiter du zuletzt offen hattest. Hast du Werte geändert, entsteht die Zeichnung beim Öffnen des Reiters neu.
+
+- **Blatt 1:** Vorderansicht, Seitenansicht, Schnitt A–A und eine Tabelle mit den Kenndaten.
+- **Blatt 2:** Einzelheiten, je nach Teil die Zahnlücke in drei Ansichten und die Speichen-Öffnung mit Koordinaten.
+
+Zuerst siehst du das ganze Blatt. Mit dem Mausrad oder den Lupen vergrößerst und verkleinerst du es, mit gedrückter Maustaste verschiebst du es, und ein Doppelklick zeigt wieder das ganze Blatt.
+
+Alle Maße werden am fertigen CAD-Körper gemessen. Weicht der Körper von einer Eingabe ab, etwa weil eine Rundung nicht ganz hineinpasst, steht das über der Zeichnung. Vor der Anzeige prüft das Programm außerdem, ob Maße an echten Kanten sitzen und sich Texte, Pfeile und Linien nicht in die Quere kommen.
+
+Speichern kannst du als **PDF** (beide Blätter) und als **DXF** (Ansichten in wahrer Größe). Die Darstellung orientiert sich an DIN EN ISO 129-1. Werkstoff und Toleranzen kennt der Generator nicht, im Schriftfeld steht dafür „nicht festgelegt“. Die Zeichnung selbst ist immer auf Deutsch beschriftet.
 
 ## Installieren
 

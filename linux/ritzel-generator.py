@@ -11,6 +11,9 @@ diese Oberfläche ruft sie auf: Die Felder liest die Oberfläche aus der Seite
 aus (so gibt es nur EINE Quelle: params.json), Änderungen schreibt sie dorthin
 zurück, Geometrie, STL-Export und STEP-Bau bleiben unverändert.
 
+Der Reiter „Technische Zeichnung“ baut den Körper ebenfalls mit FreeCAD und zeigt
+die daraus erzeugten Blätter (zeichnung_ansicht.py, freecad/build_zeichnung.py).
+
 STEP baut die App lokal mit dem installierten FreeCAD (step_lokal.py,
 freecad/build_headless.py) — ohne Internet, ohne Cloud-Dienst und ohne
 GitHub-Release. Die STEP-Knöpfe der Seite (Release-Download, Cloud-Bau)
@@ -38,6 +41,7 @@ TITEL = 'Gates CDX Riemenspanner-Ritzel Generator'
 HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HIER)
 import step_lokal   # noqa: E402
+from zeichnung_ansicht import ZeichnungsAnsicht   # noqa: E402
 
 # Alles außer dem Zeichenbereich der Seite ausblenden — die Bedienung
 # übernimmt diese Oberfläche.
@@ -220,7 +224,8 @@ class App(Gtk.Window):
     def __init__(self, port):
         super().__init__(title=TITEL)
         self.port = port
-        self.bauteil = 'gen'          # gen | rolle | print
+        self.bauteil = 'gen'          # gen | rolle | zeichnung | print
+        self.teil = 'gen'             # zuletzt bearbeitetes Bauteil (gen | rolle)
         self.hinweise_an = False
         self.zeilen = {}              # id -> SpinButton
         self.hinweis_labels = []
@@ -256,7 +261,8 @@ class App(Gtk.Window):
         box.get_style_context().add_class('linked')
         self.reiter = {}
         erster = None
-        for name, text in (('gen', 'Ritzel'), ('rolle', 'Spannrolle'), ('print', 'Druck-Empfehlungen')):
+        for name, text in (('gen', 'Ritzel'), ('rolle', 'Spannrolle'),
+                           ('zeichnung', 'Technische Zeichnung'), ('print', 'Druck-Empfehlungen')):
             b = Gtk.RadioButton.new_with_label_from_widget(erster, text)
             b.set_mode(False)
             if erster is None:
@@ -345,6 +351,8 @@ class App(Gtk.Window):
         self.stack = Gtk.Stack()
         self.stack.add_named(paned, 'gen')
         self.stack.add_named(self.druck, 'print')
+        self.zeichnung = ZeichnungsAnsicht(self)
+        self.stack.add_named(self.zeichnung, 'zeichnung')
         self.add(self.stack)
 
     def neues_hinweislabel(self):
@@ -463,16 +471,28 @@ class App(Gtk.Window):
         self.bauteil = name
         if self.bau is None:
             self.setze_status('')         # Meldung des letzten STEP-Baus gehört zum alten Reiter
-        if name == 'print':
-            self.stack.set_visible_child_name('print')
+        if name in ('print', 'zeichnung'):
+            self.stack.set_visible_child_name(name)
             self.hinweis_btn.set_sensitive(False)
-            self.druck_laden()
+            if name == 'print':
+                self.druck_laden()
+            else:                         # zeichnet neu, wenn sich Werte geändert haben
+                js(self.web, JS_PARAMS, self.zeichnung.zeige)
             return
         self.stack.set_visible_child_name('gen')
         self.hinweis_btn.set_sensitive(True)
+        self.teil_oeffnen(name)
+
+    def teil_oeffnen(self, name):
+        self.teil = name
         web_id = 'tab-gen' if name == 'gen' else 'tab-rolle'
         js(self.web, f"(function(){{document.getElementById('{web_id}').click(); return '';}})()",
            lambda _: self.formular_lesen())
+
+    def zeichnung_teil(self, name):
+        """Im Reiter Technische Zeichnung wurde Ritzel oder Spannrolle gewählt."""
+        self.teil_oeffnen(name)
+        js(self.web, JS_PARAMS, self.zeichnung.zeige)
 
     def sprache_wechseln(self, *_):
         js(self.web, "(function(){document.getElementById('lang-toggle').click(); return '';})()",
@@ -523,6 +543,8 @@ class App(Gtk.Window):
         for name, text in zip(('gen', 'rolle', 'print'), z['tabs']):
             if text:
                 self.reiter[name].set_label(text)
+        self.reiter['zeichnung'].set_label('Technische Zeichnung' if z['sprache'] != 'en' else 'Technical drawing')
+        self.zeichnung.setze_sprache(z['sprache'] != 'en')
         if z['hintsbtn']:
             self.hinweis_btn.set_tooltip_text(z['hintsbtn'])
 
@@ -583,7 +605,7 @@ class App(Gtk.Window):
         Cloud-Status und „nur für Standardwerte“-Hinweise der Seite gelten hier nicht."""
         de = z['sprache'] != 'en'
         standard = z['step']['v'] and self.bauteil == 'gen'
-        sichtbar = self.bauteil != 'print'
+        sichtbar = self.bauteil in ('gen', 'rolle')
         self.step_btn.set_visible(sichtbar and standard)
         self.build_btn.set_visible(sichtbar and not standard)
         if self.bau is None:
@@ -627,6 +649,24 @@ class App(Gtk.Window):
             return
         js(self.web, JS_PARAMS, self.lokal_starten)
 
+    def freecad_starten(self, params, skript='build_headless.py', vorsatz='step-'):
+        """Startet ein Bau-Skript in einem eigenen Arbeitsordner."""
+        arbeit = step_lokal.bereite_arbeit(
+            self.freecad_quellen, os.path.join(GLib.get_user_cache_dir(), 'ritzel-generator'), vorsatz)
+        argv, env = step_lokal.befehl(self.freecad, arbeit, params, skript)
+        launcher = Gio.SubprocessLauncher.new(
+            Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_MERGE)
+        # stdin leer: freecadcmd soll nach dem Skript nicht auf Eingaben warten.
+        launcher.set_stdin_file_path(os.devnull)
+        for k, v in env.items():
+            launcher.setenv(k, v, True)
+        launcher.set_cwd(arbeit)
+        try:
+            return launcher.spawnv(argv), arbeit
+        except GLib.Error:
+            shutil.rmtree(arbeit, ignore_errors=True)
+            raise
+
     def lokal_starten(self, text):
         if not text or self.bau is not None:
             return
@@ -634,17 +674,7 @@ class App(Gtk.Window):
         if self.bauteil == 'rolle':
             params['bauteil'] = 'rolle'
         try:
-            arbeit = step_lokal.bereite_arbeit(
-                self.freecad_quellen, os.path.join(GLib.get_user_cache_dir(), 'ritzel-generator'))
-            argv, env = step_lokal.befehl(self.freecad, arbeit, params)
-            launcher = Gio.SubprocessLauncher.new(
-                Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_MERGE)
-            # stdin leer: freecadcmd soll nach dem Skript nicht auf Eingaben warten.
-            launcher.set_stdin_file_path(os.devnull)
-            for k, v in env.items():
-                launcher.setenv(k, v, True)
-            launcher.set_cwd(arbeit)
-            proc = launcher.spawnv(argv)
+            proc, arbeit = self.freecad_starten(params)
         except (OSError, GLib.Error) as e:
             self.meldung(f'FreeCAD konnte nicht gestartet werden:\n{e}', Gtk.MessageType.ERROR)
             return
@@ -707,6 +737,7 @@ class App(Gtk.Window):
             shutil.rmtree(bau['arbeit'], ignore_errors=True)
 
     def aufraeumen(self, *_):
+        self.zeichnung.aufraeumen()
         # Fenster zu während eines Baus: FreeCAD beenden, Arbeitsordner weg
         # (die Hauptschleife endet gleich, lokal_fertig käme nicht mehr dran).
         if self.bau is not None:

@@ -29,6 +29,7 @@ rm -rf "$STAGE/usr/share/$PKG/web/buegel"
 
 install -m 755 linux/ritzel-generator.py "$STAGE/usr/lib/$PKG/ritzel-generator.py"
 install -m 644 linux/step_lokal.py "$STAGE/usr/lib/$PKG/step_lokal.py"
+install -m 644 linux/zeichnung_ansicht.py "$STAGE/usr/lib/$PKG/zeichnung_ansicht.py"
 
 # Lokaler STEP-Bau: FreeCAD-Baulogik + gemeinsame Parameter (params.json muss
 # neben freecad/ liegen, so erwartet es zahnrad_params.py)

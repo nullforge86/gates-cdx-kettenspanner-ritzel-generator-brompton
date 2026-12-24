@@ -58,6 +58,7 @@ class StepLokal(unittest.TestCase):
         argv, env = step_lokal.befehl(('flatpak', None), '/home/a b/x', {'zaehne': 14})
         self.assertEqual(env, {})
         self.assertEqual(argv[:3], ['flatpak', 'run', '--command=sh'])
+        self.assertIn('--die-with-parent', argv)
         self.assertIn('--filesystem=/home/a b/x', argv)
         self.assertIn('--env=PARAMS_JSON={"zaehne": 14}', argv)
         self.assertEqual(argv[-1], '/home/a b/x/freecad/build_headless.py')
@@ -96,10 +97,29 @@ class StepLokal(unittest.TestCase):
         dateien, _ = self._bau({'bauteil': 'rolle', 'rolle_d': 40, 'rolle_b': 10}, self.tmp.name)
         self.assertEqual(dateien, ['spannrolle.step'])
 
+    def test_zeichnung_befehl_und_namen(self):
+        argv, _ = step_lokal.befehl(('flatpak', None), '/x', {'zaehne': 14}, 'build_zeichnung.py')
+        self.assertEqual(argv[-1], '/x/freecad/build_zeichnung.py')
+        self.assertEqual(step_lokal.zeichnungsname({'zaehne': 16}, 'pdf'), 'cdx_ritzel_z16_zeichnung.pdf')
+        self.assertEqual(step_lokal.zeichnungsname({'bauteil': 'rolle', 'rolle_d': 44, 'rolle_b': 10}, 'dxf'),
+                         'spannrolle_d44_b10_zeichnung.dxf')
+
+    def test_zeichnung_lesen(self):
+        arbeit = step_lokal.bereite_arbeit(step_lokal.finde_freecad_quellen(), self.tmp.name, 'zeichnung-')
+        self.assertIsNone(step_lokal.lies_zeichnung(arbeit))
+        for name, text in (('bericht.json', '{"titel": "T"}'), ('blatt_1.svg', '<svg/>'), ('blatt_2.svg', '<svg id="2"/>'),
+                           ('zeichnung.pdf', '%PDF'), ('zeichnung.dxf', 'EOF')):
+            with open(os.path.join(arbeit, 'output', name), 'w') as f:
+                f.write(text)
+        z = step_lokal.lies_zeichnung(arbeit)
+        self.assertEqual(z['blaetter'], ['<svg/>', '<svg id="2"/>'])
+        self.assertEqual(z['bericht']['titel'], 'T')
+
     def test_arbeitsordner_vollstaendig(self):
         arbeit = step_lokal.bereite_arbeit(step_lokal.finde_freecad_quellen(), self.tmp.name)
         for datei in ('build_headless.py', 'zahnrad_generator.py', 'rolle_generator.py',
-                      'riemenschutz_generator.py', 'ritzel_params.py', 'zahnrad_params.py'):
+                      'riemenschutz_generator.py', 'ritzel_params.py', 'zahnrad_params.py',
+                      'build_zeichnung.py', 'zeichnung.py', 'zeichnung_blatt.py', 'zeichnung_export.py'):
             self.assertTrue(os.path.isfile(os.path.join(arbeit, 'freecad', datei)), datei)
         with open(os.path.join(arbeit, 'params.json'), encoding='utf-8') as f:
             self.assertIn('bauteile', json.load(f))
