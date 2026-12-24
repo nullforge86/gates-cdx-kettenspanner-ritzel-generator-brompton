@@ -4,7 +4,7 @@
 // Hintergrund nach. So erscheint die Bedienoberfläche sofort, statt erst
 // nach dem Parsen von ~765 KB Three.js.
 import { initI18n, updateUI, t, i18n } from './i18n.js';
-import { buildFormFields, BAUTEILE } from './fields.js';
+import { buildFormFields, zeigeSpeichenFelder, mitBuegel, BAUTEILE } from './fields.js';
 import { renderPrint } from './print.js';
 import { refreshStepButton, exportStep, initStep } from './step.js';
 import { umgebung, beiWechsel } from './umgebung.js';
@@ -40,6 +40,7 @@ function zeigeBauteil(id) {
 
 let timer = null;
 function onFormChange() {
+  zeigeSpeichenFelder(bauteil);
   refreshStepButton(bauteil);
   clearTimeout(timer);
   timer = setTimeout(() => window.__ritzelRebuild && window.__ritzelRebuild(), 120);
@@ -101,10 +102,15 @@ function setzeUmgebungstexte() {
     `${t('env_q_' + umgebung.leistung)}. ${t('env_tail')}`;
 }
 
+// Der STL-Knopf sagt, was herunterkommt: Rolle, Ritzel oder Ritzel + Bügel.
+function setzeStlText() {
+  const text = bauteil === 'rolle' ? 'roller_stl' : mitBuegel() ? 'custom_stl' : 'sprocket_stl';
+  document.getElementById('stlbtn').textContent = `💾 ${t(text)}`;
+}
+
 // Statische Texte, die kein 3D brauchen (Button-Beschriftung, Tabs).
 function setStaticTexts() {
-  document.getElementById('stlbtn').textContent =
-    bauteil === 'rolle' ? `💾 ${t('roller_stl')}` : `💾 ${t('custom_stl')}`;
+  setzeStlText();
   document.getElementById('buegellbl').textContent = t('buegel_show');
   document.getElementById('tab-gen').textContent = t('tab_gen');
   document.getElementById('tab-rolle').textContent = t('tab_rolle');
@@ -155,6 +161,12 @@ beiWechsel(setzeUmgebungstexte);
 document.getElementById('hintsbtn').addEventListener('click', () => {
   setzeHinweise(!hinweiseAn);
   merke(hinweiseAn);
+});
+
+// Bügel-Häkchen: beide Download-Knöpfe umstellen (die Vorschau hört selbst zu).
+document.getElementById('buegelchk').addEventListener('change', () => {
+  setzeStlText();
+  refreshStepButton(bauteil);
 });
 
 // STEP-Download aus dem Release: hängt nicht am Viewer, damit er auch auf

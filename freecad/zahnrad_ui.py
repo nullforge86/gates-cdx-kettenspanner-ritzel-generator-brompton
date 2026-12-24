@@ -12,7 +12,8 @@ import FreeCADGui as Gui
 from zahnrad_generator import ZahnradVollGenerator
 from zahnrad_params import (BAUTEILE, BUEGEL_FELDER, BUEGEL_ID, BUEGEL_ZAEHNE,
                             DEFAULT_FIELDS, FIELD_SECTIONS, default_fields,
-                            feld_sektionen)
+                            feld_sektionen, speichen_abschnitt,
+                            speichen_freigabe)
 
 # Datei, in der die zuletzt benutzten Feldwerte gespeichert werden
 try:
@@ -47,6 +48,13 @@ class ZahnradDockPanel(QtWidgets.QDockWidget):
         self._verteilung = None         # zuletzt gebaute Seitenaufteilung
         self._seiten_widgets = []       # aktuelle Reiterseiten (zum Aufräumen)
         self._verteilt_gerade = False   # Sperre gegen verschachtelten Umbau
+        # Speichen-Felder erscheinen erst, wenn der Platz reicht. Kurz warten,
+        # damit beim Tippen („1“, dann „17“) nicht jede Ziffer umbaut.
+        self._speichen_zu = {}          # je Bauteil der gezeigte Hinweis ('' = frei)
+        self._speichen_uhr = QtCore.QTimer(self)
+        self._speichen_uhr.setSingleShot(True)
+        self._speichen_uhr.setInterval(400)
+        self._speichen_uhr.timeout.connect(self._pruefe_speichen)
         self._saved = self._load_values()   # zuletzt benutzte Werte (falls vorhanden)
 
         self._build_layout()
@@ -106,6 +114,8 @@ class ZahnradDockPanel(QtWidgets.QDockWidget):
                 for key, label, standard in felder:
                     spinbox = self._feld_spinbox(key, standard, bid)
                     self.inputs[key] = spinbox
+                    spinbox.valueChanged.connect(
+                        lambda *_: self._speichen_uhr.start())
                     paare.append((label, spinbox))
                 liste.append((self._reiter_titel(abschnitt), abschnitt, paare))
             if bid == BUEGEL_ID:
@@ -200,6 +210,50 @@ class ZahnradDockPanel(QtWidgets.QDockWidget):
         # aus. Aktualisiert wird nur per Knopf "Vorschau" / "Körper erzeugen".
         return spinbox
 
+    # ---- Speichen erst anbieten, wenn Platz dafür ist ------------------
+
+    def _speichen_hinweis(self, bauteil):
+        """Warum es gerade keine Speichen-Felder gibt — leer, wenn der Platz
+        reicht. Die Schwellen stehen in params.json ("sichtbar_ab")."""
+        if speichen_abschnitt(bauteil) is None:
+            return ''
+        werte = {k: v.value() for k, v in self.inputs_je_bauteil[bauteil].items()}
+        try:
+            f = speichen_freigabe(bauteil, werte)
+        except (ValueError, ZeroDivisionError):
+            return "Noch kein Platz für Speichen."     # z. B. Zähnezahl 0
+        if f['frei']:
+            return ''
+
+        def zahl(v, n):     # abrunden: 4,96 soll nicht als „5,0“ dastehen
+            return (f"{int(v * 10 ** n + 1e-6) / 10 ** n:.{n}f}").replace('.', ',')
+        teile = [f"freier Ring {zahl(f['ring'], 1)} mm "
+                 f"(nötig {zahl(f['ringMin'], 1)} mm)"]
+        if f['flaecheMin'] > 0:
+            teile.append(f"freie Fläche {zahl(f['flaeche'], 0)} mm² "
+                         f"(nötig {zahl(f['flaecheMin'], 0)} mm²)")
+        mehr = ("Ein größerer Außen-Ø oder eine kleinere Nabe schafft Platz."
+                if bauteil == 'rolle' else
+                "Mehr Zähne oder eine kleinere Nabe schaffen Platz.")
+        return f"Noch kein Platz für Speichen: {', '.join(teile)}. {mehr}"
+
+    def _pruefe_speichen(self):
+        """Baut die Seiten neu, wenn sich am Speichen-Hinweis etwas geändert
+        hat. Das Feld, in dem gerade getippt wird, behält den Fokus."""
+        aktiv = self._bauteil()
+        if self._speichen_hinweis(aktiv) == self._speichen_zu.get(aktiv, ''):
+            return
+        fokus = next((s for s in self.inputs.values() if s.hasFocus()), None)
+        self._verteile_abschnitte(erzwingen=True)
+        if fokus is not None and fokus.parent() is not None:
+            fokus.setFocus()
+
+    @staticmethod
+    def _hinweis_widget(text):
+        w = QtWidgets.QLabel(text)
+        w.setWordWrap(True)
+        return w
+
     @staticmethod
     def _abschnitt_widget(paare, spalten):
         """Die Felder eines Abschnitts als eigenes Widget, `spalten` Felder
@@ -288,7 +342,13 @@ class ZahnradDockPanel(QtWidgets.QDockWidget):
                 for spinbox in felder.values():
                     spinbox.setParent(None)
 
-            neu = [(kurz, voll, self._abschnitt_widget(paare, spalten))
+            hinweis = self._speichen_hinweis(aktiv)
+            self._speichen_zu[aktiv] = hinweis
+            speichen = speichen_abschnitt(aktiv)
+            neu = [(kurz, voll,
+                    self._hinweis_widget(hinweis)
+                    if hinweis and voll == speichen["de"]
+                    else self._abschnitt_widget(paare, spalten))
                    for kurz, voll, paare in self.abschnitte[aktiv]]
             hoehen = [w.sizeHint().height() for _kurz, _voll, w in neu]
             groessen = self._gruppengroessen(hoehen, platz, kopf)
@@ -421,6 +481,9 @@ class ZahnradDockPanel(QtWidgets.QDockWidget):
 
     def _collect_params(self):
         params = {k: v.value() for k, v in self.inputs.items()}
+        # Ausgeblendete Speichen-Felder zählen nicht: ohne Speichen bauen.
+        if self._speichen_hinweis(self._bauteil()):
+            params['speichen_n'] = 0
         params['rundungen'] = self.chk_rundungen.isChecked()
         return params
 

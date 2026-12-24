@@ -99,13 +99,29 @@ function stufenKoerper(breite, dicke, ri, ra) {
   return teile;
 }
 
+const konturVon = (p, ri, ra) =>
+  kontur(p.speichen_n, p.speichen_b, ri, ra, p.speichen_r, p.speichen_schwung || 0,
+         p.speichen_fuss_b, p.speichen_fuss_w);
+
+// Speichen-Werte, die im Ring keinen Platz haben und darum kleiner gebaut
+// werden: [[Feldname, gebauter Wert], ...]. Leer heißt: alles wie eingestellt.
+export function speichenBegrenzt(p, rKopf, rolle) {
+  if (!(p.speichen_n >= 3) || !(p.speichen_b > 0)) return [];
+  const { ri, ra } = rolle ? rolleRing(p) : ringRadien(rKopf, p);
+  const k = konturVon(p, ri, ra);
+  if (!k.oeffnungen.length) return [];
+  const paare = [['speichen_b', k.kopf_b], ['speichen_schwung', k.schwung],
+                 ['speichen_fuss_w', k.fuss_grad]];
+  if (p.speichen_fuss_b > 0) paare.splice(1, 0, ['speichen_fuss_b', k.fuss_b]);
+  return paare.filter(([key, ist]) => Math.abs(ist - (p[key] || 0)) > 0.05);
+}
+
 // Speichen-Durchbrüche — Kontur aus speichen.js, identisch zum Generator
 // (_add_speichen). Ein Schneidkörper über die volle Breite je Öffnung.
 export function speichenGeometrie(p, rKopf) {
   if (!(p.speichen_n >= 3) || !(p.speichen_b > 0)) return null;
   const { ri, ra } = ringRadien(rKopf, p);
-  const { oeffnungen } = kontur(p.speichen_n, p.speichen_b, ri, ra,
-                                p.speichen_r, p.speichen_schwung);
+  const { oeffnungen } = konturVon(p, ri, ra);
   if (!oeffnungen.length) return null;
   const teile = speichenPrismen(oeffnungen, p.breite + 2);
   teile.push(...stufenKoerper(p.breite, p.speichen_dicke, ri, ra));
@@ -117,8 +133,7 @@ export function speichenGeometrie(p, rKopf) {
 export function rolleSpeichen(p) {
   if (!(p.speichen_n >= 3) || !(p.speichen_b > 0)) return null;
   const { ri, ra } = rolleRing(p);
-  const { oeffnungen } = kontur(p.speichen_n, p.speichen_b, ri, ra,
-                                p.speichen_r, p.speichen_schwung || 0);
+  const { oeffnungen } = konturVon(p, ri, ra);
   if (!oeffnungen.length) return null;
   const teile = speichenPrismen(oeffnungen, p.rolle_b + 2);
   teile.push(...stufenKoerper(p.rolle_b, p.speichen_dicke, ri, ra));
@@ -135,22 +150,42 @@ export function rolleSpeichen(p) {
 // Radius im STEP kommt ohnehin aus FreeCAD — dort ist es ein echter
 // OCC-Fillet auf den Kanten, keine CSG.
 
+// Umriss einer Öffnung als Punktliste. Die Teilung richtet sich nach der
+// Bogenlänge: zwischen zwei großen Eckrundungen bleibt manchmal nur ein
+// Bogenrest von wenigen hundertstel Millimetern. Fest in 48 Stücke zerlegt,
+// ergäbe er Dreiecke ohne Fläche — dann ist der Schneidkörper nicht mehr
+// geschlossen, und manifold bricht ab.
+const PUNKT_ABSTAND = 0.05;   // mm, dichter sitzen Punkte auf einem Bogen nie
+function umriss(oef) {
+  const pts = [];
+  const dazu = (x, y) => {
+    const v = pts[pts.length - 1];
+    if (!v || Math.hypot(v.x - x, v.y - y) > PUNKT_ABSTAND / 5) pts.push(new THREE.Vector2(x, y));
+  };
+  for (const seg of oef) {
+    dazu(...seg.p0);
+    if (seg.typ === 'linie') continue;
+    // a0/a1 sind gegen den Uhrzeigersinn sortiert; `ccw` sagt, wie der
+    // Umlauf tatsächlich läuft — sonst zieht die Kurve die falsche Seite.
+    const von = seg.ccw ? seg.a0 : seg.a1, bis = seg.ccw ? seg.a1 : seg.a0;
+    const n = Math.max(1, Math.min(48, Math.floor(seg.r * Math.abs(bis - von) / PUNKT_ABSTAND)));
+    for (let i = 1; i < n; i++) {
+      const a = von + (bis - von) * i / n;
+      dazu(seg.c[0] + seg.r * Math.cos(a), seg.c[1] + seg.r * Math.sin(a));
+    }
+  }
+  // Schließt der letzte Punkt fast auf dem ersten, entfällt er.
+  if (pts.length > 1 && pts[0].distanceTo(pts[pts.length - 1]) <= PUNKT_ABSTAND / 5) pts.pop();
+  return pts;
+}
+
 // Ein Schneidkörper je Öffnung, über die volle Breite (tiefe).
 function speichenPrismen(oeffnungen, tiefe) {
   const teile = [];
   for (const oef of oeffnungen) {
-    const shape = new THREE.Shape();
-    shape.moveTo(oef[0].p0[0], oef[0].p0[1]);
-    for (const seg of oef) {
-      if (seg.typ === 'linie') { shape.lineTo(seg.p1[0], seg.p1[1]); continue; }
-      // a0/a1 sind gegen den Uhrzeigersinn sortiert; `ccw` sagt, wie der
-      // Umlauf tatsächlich läuft — sonst zieht die Kurve die falsche Seite.
-      shape.absarc(seg.c[0], seg.c[1], seg.r,
-                   seg.ccw ? seg.a0 : seg.a1,
-                   seg.ccw ? seg.a1 : seg.a0, !seg.ccw);
-    }
+    const shape = new THREE.Shape(umriss(oef));
     const geo = new THREE.ExtrudeGeometry(shape, {
-      depth: tiefe, bevelEnabled: false, curveSegments: 24 });
+      depth: tiefe, bevelEnabled: false });
     geo.translate(0, 0, -tiefe / 2);
     teile.push(geo);
   }

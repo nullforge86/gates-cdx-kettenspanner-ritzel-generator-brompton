@@ -65,6 +65,7 @@ class StepLokal(unittest.TestCase):
 
     def test_dateinamen_wie_web(self):
         self.assertEqual(step_lokal.dateiname({'zaehne': 16}), 'cdx_ritzel_buegel_z16_step.zip')
+        self.assertEqual(step_lokal.dateiname({'zaehne': 16, 'buegel': False}), 'cdx_ritzel_z16_step.zip')
         self.assertEqual(step_lokal.dateiname({'bauteil': 'rolle', 'rolle_d': 44, 'rolle_b': 9.6}),
                          'spannrolle_d44_b10_step.zip')
 

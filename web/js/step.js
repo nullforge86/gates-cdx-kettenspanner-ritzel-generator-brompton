@@ -1,8 +1,9 @@
 // ── STEP-Download (leichtgewichtig, ohne 3D) ────────────────────────
 // STEP kann der Browser nicht selbst erzeugen. Es gibt zwei Quellen:
 //
-//   1. Standardwerte  → eine vorgebaute ZIP aus dem Release "serie"
-//      (Zähne 12–19, sonst Default). Sofort, ein Link.
+//   1. Standardwerte  → vorgebaute Datei aus dem Release "serie" (Zähne
+//      12–19, sonst Default): das Ritzel allein, mit Bügel-Häkchen die ZIP
+//      mit beiden. Sofort, ein Link.
 //   2. Eigene Werte   → On-Demand-Build: ein kleiner Serverless-Vermittler
 //      (STEP_API) löst den GitHub-Actions-Build build-ritzel.yml mit genau
 //      diesen Parametern aus. Dauert ein paar Minuten, liefert dann Ritzel
@@ -12,7 +13,7 @@
 // Alles hier hängt nur an fields.js + i18n.js (kein Three.js), damit der
 // STEP-Weg auch dann funktioniert, wenn der schwere 3D-Viewer nicht lädt.
 import { t } from './i18n.js';
-import { params, DEFAULTS } from './fields.js';
+import { params, mitBuegel, DEFAULTS } from './fields.js';
 import { STEP_API } from './config.js';
 
 // STEP-Serie: Zähne 12–19 bei Standardwerten. Muss zur release-serie.yml passen.
@@ -81,8 +82,8 @@ export function refreshStepButton(bauteil = 'ritzel') {
   btn.style.display = standard ? '' : 'none';
   hint.style.display = standard ? '' : 'none';
   if (standard) {
-    btn.textContent = `📐 ${t('step_both')} (${p.zaehne} ${t('teeth_label')})`;
-    hint.textContent = t('step_hint');
+    btn.textContent = `📐 ${t(mitBuegel() ? 'step_both' : 'step_sprocket')} (${p.zaehne} ${t('teeth_label')})`;
+    hint.textContent = t(mitBuegel() ? 'step_hint' : 'step_hint_sprocket');
   }
 
   // (2) Eigene Werte: Cloud-Build-Button, wenn STEP_API konfiguriert ist;
@@ -103,10 +104,10 @@ export function refreshStepButton(bauteil = 'ritzel') {
   }
 }
 
-// Vorgebaute STEP für Ritzel + Bügel: direkter Link auf die Release-ZIP.
+// Vorgebaute STEP: direkter Link auf die Release-Datei, mit Bügel als ZIP.
 export function exportStep() {
   const z = params().zaehne;
-  const name = `cdx_ritzel_buegel_z${z}_step.zip`;
+  const name = mitBuegel() ? `cdx_ritzel_buegel_z${z}_step.zip` : `ritzel_z${z}.step`;
   const a = document.createElement('a');
   a.href = RELEASE_URL(name);
   a.download = name;

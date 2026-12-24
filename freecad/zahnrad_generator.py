@@ -336,6 +336,7 @@ class ZahnradVollGenerator:
                 'bohrung_d', 'nabe_d', 'nabe_l', 'lager_d', 'lager_t',
                 'fuehrung_w', 'fuehrung_d',
                 'speichen_n', 'speichen_b', 'speichen_schwung',
+                'speichen_fuss_b', 'speichen_fuss_w',
                 'speichen_wand', 'speichen_r', 'speichen_kante',
                 'speichen_dicke'))
 
@@ -712,7 +713,8 @@ class ZahnradVollGenerator:
         r_innen, r_aussen = speichen_geometrie.ring_radien(self.r_kopf_max, params)
         ergebnis = speichen_geometrie.kontur(
             params['speichen_n'], params['speichen_b'], r_innen, r_aussen,
-            params.get('speichen_r', 0.0), params.get('speichen_schwung', 0.0))
+            params.get('speichen_r', 0.0), params.get('speichen_schwung', 0.0),
+            params.get('speichen_fuss_b', 0.0), params.get('speichen_fuss_w', 0.0))
         oeffnungen = ergebnis['oeffnungen']
         if not oeffnungen:
             self._melden(f"Speichen: freier Ring nur {r_aussen - r_innen:.1f} mm "
@@ -723,6 +725,13 @@ class ZahnradVollGenerator:
         if abs(ergebnis['schwung'] - wunsch) > 0.05:
             self._melden(f"Speichen: Schwung {wunsch:.0f}° zu viel für diesen "
                          f"Ring — mit {ergebnis['schwung']:.1f}° gebaut.")
+
+        for name, wert, ist in (
+                ('Kopf-Breite', params['speichen_b'], ergebnis['kopf_b']),
+                ('Fuß-Breite', params.get('speichen_fuss_b', 0.0), ergebnis['fuss_b'])):
+            if float(wert) > 0 and abs(ist - float(wert)) > 0.05:
+                self._melden(f"Speichen: {name} {float(wert):.1f} mm passt nicht "
+                             f"— mit {ist:.1f} mm gebaut.")
 
         xy = self._xy_plane(body)
         sk = body.newObject('Sketcher::SketchObject', 'SpeichenSketch')

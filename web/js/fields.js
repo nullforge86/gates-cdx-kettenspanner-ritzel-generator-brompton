@@ -1,4 +1,7 @@
-import { t } from './i18n.js';
+import { t, i18n } from './i18n.js';
+import { radien } from './zahnprofil.js';
+import { ringRadien, freigabe } from './speichen.js';
+import { ringRadien as rolleRing } from './rolle.js';
 // Bauteile, Eingabefelder, Standardwerte und Grenzen kommen aus der
 // gemeinsamen Quelle params.json — dieselbe Datei liest auch
 // freecad/zahnrad_params.py. esbuild bettet den Inhalt beim Bauen ins
@@ -58,6 +61,44 @@ export const ZAEHNE_MIN = grenzen().min, ZAEHNE_MAX = grenzen().max;
 
 export const inputs = {};
 
+// ── Speichen erst anbieten, wenn Platz dafür ist ───────────────────────────
+// Die Schwellen stehen in params.json ("sichtbar_ab" am Abschnitt). Das
+// Gegenstück für FreeCAD ist speichen_freigabe() in zahnrad_params.py.
+const speichenAbschnitt = (bauteil) =>
+  teil(bauteil).abschnitte.find(a => a.sichtbar_ab);
+
+export function speichenFreigabe(bauteil, p) {
+  const ab = speichenAbschnitt(bauteil).sichtbar_ab;
+  // Mit fester Wandstärke rechnen: hinge die Freigabe am Feld „Wandstärke“,
+  // könnte es sich selbst ausblenden und wäre nicht mehr erreichbar.
+  const q = ab.wand_mm === undefined ? p : { ...p, speichen_wand: ab.wand_mm };
+  const { ri, ra } = bauteil === 'rolle' ? rolleRing(q) : ringRadien(radien(q).rKopf, q, true);
+  return freigabe(ri, ra, ab);
+}
+
+// Blendet die Speichen-Felder ein oder aus. Die Werte bleiben dabei stehen und
+// sind wieder da, sobald der Platz reicht. Die Linux-App liest die Klasse
+// `gesperrt` und den Text `.sperrnote` mit (linux/ritzel-generator.py).
+export function zeigeSpeichenFelder(bauteil = STANDARD_BAUTEIL) {
+  const sec = document.getElementById(speichenAbschnitt(bauteil).id);
+  if (!sec) return;
+  const f = speichenFreigabe(bauteil, eingaben(bauteil));
+  sec.classList.toggle('gesperrt', !f.frei);
+  let note = sec.querySelector('.sperrnote');
+  if (!note) {
+    note = document.createElement('div'); note.className = 'sperrnote';
+    sec.append(note);
+  }
+  // Abrunden: 4,96 mm soll nicht als „5,0 mm (nötig 5,0 mm)“ dastehen.
+  const zahl = (v, n) => (Math.floor(v * 10 ** n + 1e-6) / 10 ** n)
+    .toLocaleString(i18n.lang, { minimumFractionDigits: n, maximumFractionDigits: n });
+  const teile = [`${t('spokes_ring')} ${zahl(f.ring, 1)} mm (${t('spokes_min')} ${zahl(f.ringMin, 1)} mm)`];
+  if (f.flaecheMin > 0)
+    teile.push(`${t('spokes_area')} ${zahl(f.flaeche, 0)} mm² (${t('spokes_min')} ${zahl(f.flaecheMin, 0)} mm²)`);
+  note.textContent = f.frei ? ''
+    : `${t('spokes_locked')}: ${teile.join(', ')}. ${t('spokes_more_' + bauteil)}`;
+}
+
 // Eingabefeld mit − und + wie ein GTK-Drehfeld (Mint/Cinnamon). Die Pfeile des
 // Browsers sind ausgeblendet (siehe style.css); die Knöpfe zählen um `step`,
 // halten Grenzen ein und lösen dieselben Ereignisse aus wie eine Eingabe.
@@ -83,8 +124,19 @@ function spinFeld(inp) {
   return wrap;
 }
 
+// Zuletzt eingetragene Werte je Bauteil. Das Formular wird bei jedem Reiter-
+// und Sprachwechsel neu gebaut; ohne dieses Gedächtnis stünden danach wieder
+// überall die Standardwerte. Hält bis zum Neuladen der Seite.
+const gemerkt = {};
+let gebautesBauteil = null;
+
 export function buildFormFields(onChange, bauteil = STANDARD_BAUTEIL) {
   const g = grenzen(bauteil);
+  if (gebautesBauteil) {
+    const werte = gemerkt[gebautesBauteil] = {};
+    for (const key in inputs) werte[key] = inputs[key].value;
+  }
+  gebautesBauteil = bauteil;
   for (const key in inputs) delete inputs[key];
 
   // Erst die Zeilen ALLER Bauteile wegräumen, nicht nur die des eigenen:
@@ -111,7 +163,8 @@ export function buildFormFields(onChange, bauteil = STANDARD_BAUTEIL) {
       const zusatz = tip !== labelKey + '_tip' ? tip : '';
       if (zusatz) lab.title = zusatz;
       const inp = document.createElement('input');
-      inp.type = 'number'; inp.id = key; inp.value = def; inp.step = step;
+      inp.type = 'number'; inp.id = key;
+      inp.value = gemerkt[bauteil]?.[key] ?? def; inp.step = step;
       if (key === 'zaehne' && g) {
         inp.min = g.min; inp.max = g.max; inp.step = 1;
         // min/max am <input type=number> begrenzen nur die Pfeil-Buttons,
@@ -135,9 +188,11 @@ export function buildFormFields(onChange, bauteil = STANDARD_BAUTEIL) {
       inputs[key] = inp;
     }
   }
+  zeigeSpeichenFelder(bauteil);
 }
 
-export function params(bauteil = STANDARD_BAUTEIL) {
+// Die Werte, wie sie im Formular stehen.
+function eingaben(bauteil = STANDARD_BAUTEIL) {
   // Direkt aus dem DOM lesen (nach ID), nicht aus der `inputs`-Map:
   // so liest der Viewer die vom Shell-Bundle gebauten Felder.
   const std = defaults(bauteil);
@@ -149,5 +204,19 @@ export function params(bauteil = STANDARD_BAUTEIL) {
   }
   const g = grenzen(bauteil);
   if (g) p.zaehne = Math.min(g.max, Math.max(g.min, Math.round(p.zaehne)));
+  return p;
+}
+
+// Soll der Riemenschutz-Bügel mit? Das Häkchen gilt für Vorschau UND Download.
+export const mitBuegel = () => !!document.getElementById('buegelchk')?.checked;
+
+// Die Werte, mit denen gebaut wird. Sind die Speichen-Felder ausgeblendet,
+// zählt ihr Inhalt nicht: das Teil entsteht ohne Speichen.
+export function params(bauteil = STANDARD_BAUTEIL) {
+  const p = eingaben(bauteil);
+  if (!speichenFreigabe(bauteil, p).frei) {
+    for (const f of speichenAbschnitt(bauteil).felder) p[f.key] = f.standard;
+    p.speichen_n = 0;
+  }
   return p;
 }

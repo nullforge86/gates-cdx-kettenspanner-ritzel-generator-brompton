@@ -104,7 +104,8 @@ def dateiname(params):
     """Wie in der Web-Version (web/js/step.js), damit die Dateien gleich heißen."""
     if params.get('bauteil') == 'rolle':
         return f"spannrolle_d{params['rolle_d']:.0f}_b{params['rolle_b']:.0f}_step.zip"
-    return f"cdx_ritzel_buegel_z{int(params['zaehne'])}_step.zip"
+    teil = 'ritzel_buegel' if params.get('buegel', True) else 'ritzel'
+    return f"cdx_{teil}_z{int(params['zaehne'])}_step.zip"
 
 
 def packe_step(arbeit, zielpfad):

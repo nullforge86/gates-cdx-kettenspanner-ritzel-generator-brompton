@@ -45,10 +45,15 @@ export async function lauf() {
   faelle.push(['Ritzel z19, 5 Speichen', () => buildMeshes({ ...defaults(), zaehne: 19, speichen_n: 5 }, mat).g.children[0].geometry]);
   faelle.push(['Ritzel z19, geschwungen', () => buildMeshes({ ...defaults(), zaehne: 19, speichen_n: 5, speichen_schwung: 25 }, mat).g.children[0].geometry]);
   faelle.push(['Ritzel z19, Arme zurückgesetzt', () => buildMeshes({ ...defaults(), zaehne: 19, speichen_n: 12, speichen_b: 2, speichen_schwung: 45, speichen_dicke: 6 }, mat).g.children[0].geometry]);
+  faelle.push(['Ritzel z17, flache Ecke am Kranz', () => buildMeshes({ ...defaults(), zaehne: 17, speichen_n: 8, speichen_b: 2, speichen_schwung: 28, speichen_fuss_w: 15, speichen_dicke: 5.5 }, mat).g.children[0].geometry]);
+  for (const b of [2, 3.5, 5]) faelle.push([\`Ritzel z17, 10 Speichen, Kopf \${b}\`, () => buildMeshes({ ...defaults(), zaehne: 17, speichen_n: 10, speichen_b: b, speichen_schwung: 32, speichen_r: 1.5, speichen_fuss_b: 2, speichen_fuss_w: 14 }, mat).g.children[0].geometry]);
   faelle.push(['Ritzel Führung automatisch (Ø 0)', () => buildMeshes({ ...defaults(), fuehrung_d: 0 }, mat).g.children[0].geometry]);
   faelle.push(['Ritzel ohne Führung (Breite 0)', () => buildMeshes({ ...defaults(), fuehrung_w: 0 }, mat).g.children[0].geometry]);
   for (const z of [12, 16, 19]) faelle.push([\`Bügel z\${z}\`, () => buegelGeometrie({ ...defaults(), zaehne: z })]);
   faelle.push(['Rolle', () => rolleMeshes(defaults('rolle'), mat).g.children[0].geometry]);
+  // Hier bleibt am Kranz nur ein Bogenrest von 0,09 mm — daran brach die Vorschau ab.
+  faelle.push(['Rolle, Tropfenform mit kurzem Bogenrest', () => rolleMeshes({ ...defaults('rolle'), rolle_d: 45, speichen_n: 10, speichen_b: 3, speichen_schwung: 20, speichen_r: 4, speichen_fuss_b: 4.5 }, mat).g.children[0].geometry]);
+  faelle.push(['Rolle, Tropfenform', () => rolleMeshes({ ...defaults('rolle'), rolle_d: 45, speichen_n: 12, speichen_b: 2.5, speichen_schwung: 25, speichen_r: 4, speichen_fuss_b: 3.5, speichen_fuss_w: 10 }, mat).g.children[0].geometry]);
   faelle.push(['Rolle, Arme geschwungen und zurückgesetzt', () => rolleMeshes({ ...defaults('rolle'), speichen_n: 9, speichen_b: 2, speichen_schwung: 30, speichen_r: 3, speichen_dicke: 5 }, mat).g.children[0].geometry]);
   faelle.push(['Rolle, 6 Speichen', () => rolleMeshes({ ...defaults('rolle'), speichen_n: 6 }, mat).g.children[0].geometry]);
   return faelle.map(([name, bau]) => [name, fehlerKanten(bau())]);

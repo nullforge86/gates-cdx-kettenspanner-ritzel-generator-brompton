@@ -9,7 +9,8 @@
 #
 # Gebaut werden Ritzel und Riemenschutz-Buegel. Steht in PARAMS_JSON das
 # Feld "bauteil": "rolle", entsteht stattdessen die Spannrolle — sie haengt
-# an keiner Zaehnezahl und braucht daher keine Serie.
+# an keiner Zaehnezahl und braucht daher keine Serie. Mit "buegel": false
+# entsteht nur das Ritzel (Linux-App ohne Buegel-Haekchen).
 
 import os
 import sys
@@ -56,10 +57,13 @@ def main():
 
     # Welches Bauteil? Die Rolle geht einen eigenen, kuerzeren Weg.
     roh = os.environ.get('PARAMS_JSON', '')
+    mit_buegel = True
     if roh:
         import json as _json
         try:
-            if _json.loads(roh).get('bauteil') == 'rolle':
+            wahl = _json.loads(roh)
+            mit_buegel = bool(wahl.get('buegel', True))
+            if wahl.get('bauteil') == 'rolle':
                 App.newDocument("ZahnradDokument")
                 baue_rolle_datei(out_dir)
                 return
@@ -101,6 +105,9 @@ def main():
 
     print(f"Fertig: {step_pfad}")
     print(f"Fertig: {stl_pfad}")
+
+    if not mit_buegel:
+        return
 
     # ── Riemenschutz-Buegel (parametrisch) — STEP + STL ──
     from riemenschutz_generator import baue_buegel

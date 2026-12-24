@@ -5,7 +5,8 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
-VERSION="1.0.$(git rev-list --count HEAD 2>/dev/null || echo 0)"
+# Andere Nummer erzwingen:  VERSION=1.0.177 linux/bauen-deb.sh
+VERSION="${VERSION:-1.0.$(git rev-list --count HEAD 2>/dev/null || echo 0)}"
 PKG=ritzel-generator
 STAGE="$ROOT/linux/dist/stage"
 OUT="$ROOT/linux/dist/${PKG}_${VERSION}_all.deb"

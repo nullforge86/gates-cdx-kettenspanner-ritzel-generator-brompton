@@ -22,6 +22,15 @@
     "                     FreeCAD hängt ihn in Klammern an das Label; die Web-Oberfläche zeigt",
     "                     ihn als graue Zeile unter dem Feld (Texte dort in web/js/i18n.js, <i18n>_tip)",
     "",
+    "Je Abschnitt (optional): sichtbar_ab = ab wann die Speichen-Felder erscheinen.",
+    "          Alle Bedingungen müssen erfüllt sein, sonst steht dort nur ein Hinweis",
+    "          und das Teil wird ohne Speichen gebaut:",
+    "          ring_mm     = Mindestbreite des freien Rings zwischen Nabe und Kranz [mm];",
+    "                        unter 5 wirkungslos, schmaler baut der Generator nie",
+    "          flaeche_mm2 = Mindestfläche dieses Rings [mm²] (0 = nicht prüfen)",
+    "          wand_mm     = (nur Ritzel) Wandstärke, mit der dabei gerechnet wird. Das Feld",
+    "                        „Wandstärke“ zählt nicht mit: es ist ja selbst ausgeblendet",
+    "",
     "Gleiche Schlüssel in verschiedenen Bauteilen sind gewollt: bohrung_d heißt",
     "bei Ritzel und Rolle dasselbe. Im Formular steht immer nur EIN Bauteil,",
     "darum können sie sich die Namen teilen."
@@ -131,6 +140,11 @@
         {
           "id": "sec4",
           "de": "Speichen (Material sparen)",
+          "sichtbar_ab": {
+            "ring_mm": 5.0,
+            "flaeche_mm2": 500,
+            "wand_mm": 2.0
+          },
           "felder": [
             {
               "key": "speichen_n",
@@ -143,10 +157,19 @@
             {
               "key": "speichen_b",
               "i18n": "spokes_w",
-              "de": "Speichen Breite",
+              "de": "Kopf-Breite",
               "standard": 4.5,
               "schritt": 0.1,
-              "kommentar": "Armbreite quer zur Speiche"
+              "kommentar": "Armbreite am Kranz (Kopf), quer zur Speiche; mit Fuß-Breite 0 gilt sie für den ganzen Arm"
+            },
+            {
+              "key": "speichen_fuss_b",
+              "i18n": "spokes_foot_w",
+              "de": "Fuß-Breite",
+              "standard": 0.0,
+              "schritt": 0.1,
+              "zusatz": "0 = wie Kopf-Breite",
+              "kommentar": "Armbreite an der Nabe; breiter als am Kranz laufen die Öffnungen innen schmal zu (Tropfenform)"
             },
             {
               "key": "speichen_schwung",
@@ -157,12 +180,21 @@
               "kommentar": "0 = gerade, sonst gebogen"
             },
             {
+              "key": "speichen_fuss_w",
+              "i18n": "spokes_foot_sweep",
+              "de": "Fuß-Schwung (°)",
+              "standard": 0.0,
+              "schritt": 1,
+              "zusatz": "0 = Fuß nicht versetzt",
+              "kommentar": "verschiebt den Fußpunkt an der Nabe entgegen dem Schwung (mehr Bogen), negativ andersherum"
+            },
+            {
               "key": "speichen_wand",
               "i18n": "spokes_wall",
               "de": "Wandstärke",
               "standard": 2.0,
               "schritt": 0.1,
-              "kommentar": "Wand am Kranz UND an der Nabe"
+              "kommentar": "Wand am Kranz und um Bohrung/Lagersitz; am Zylinder (Nabe) stehen die Speichen direkt an"
             },
             {
               "key": "speichen_dicke",
@@ -337,6 +369,10 @@
         {
           "id": "rsec2",
           "de": "Speichen (Material sparen)",
+          "sichtbar_ab": {
+            "ring_mm": 5.0,
+            "flaeche_mm2": 0
+          },
           "felder": [
             {
               "key": "speichen_n",
@@ -349,10 +385,19 @@
             {
               "key": "speichen_b",
               "i18n": "spokes_w",
-              "de": "Speichen Breite",
+              "de": "Kopf-Breite",
               "standard": 4.0,
               "schritt": 0.1,
-              "kommentar": "Armbreite quer zur Speiche"
+              "kommentar": "Armbreite am Kranz (Kopf), quer zur Speiche; mit Fuß-Breite 0 gilt sie für den ganzen Arm"
+            },
+            {
+              "key": "speichen_fuss_b",
+              "i18n": "spokes_foot_w",
+              "de": "Fuß-Breite",
+              "standard": 0.0,
+              "schritt": 0.1,
+              "zusatz": "0 = wie Kopf-Breite",
+              "kommentar": "Armbreite an der Nabe; breiter als am Kranz laufen die Öffnungen innen schmal zu (Tropfenform)"
             },
             {
               "key": "speichen_schwung",
@@ -361,6 +406,15 @@
               "standard": 0.0,
               "schritt": 1,
               "kommentar": "0 = gerade, sonst gebogen"
+            },
+            {
+              "key": "speichen_fuss_w",
+              "i18n": "spokes_foot_sweep",
+              "de": "Fuß-Schwung (°)",
+              "standard": 0.0,
+              "schritt": 1,
+              "zusatz": "0 = Fuß nicht versetzt",
+              "kommentar": "verschiebt den Fußpunkt an der Nabe entgegen dem Schwung (mehr Bogen), negativ andersherum"
             },
             {
               "key": "speichen_dicke",

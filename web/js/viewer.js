@@ -9,7 +9,7 @@ import { renderer, scene, camera, resize, startRenderLoop } from './scene.js';
 import { rebuild, setzeBauteil, exportStl } from './ui.js';
 import { initCsg } from './csg.js';
 
-// Download: Ritzel + Schutzbügel gebündelt als ZIP
+// Download: Ritzel als STL, mit Bügel-Häkchen als ZIP samt Schutzbügel
 document.getElementById('stlbtn').addEventListener('click', (e) => {
   e.preventDefault();
   exportStl();

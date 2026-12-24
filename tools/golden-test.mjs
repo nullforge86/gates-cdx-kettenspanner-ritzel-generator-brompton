@@ -35,7 +35,7 @@ if (NODE_MAJOR < 20 || (NODE_MAJOR === 20 && NODE_MINOR < 10)) {
     + '\nDie gewuenschte Fassung steht in .nvmrc.\n');
   process.exit(1);
 }
-const { DEFAULTS, ZAEHNE_MIN, ZAEHNE_MAX, defaults } =
+const { DEFAULTS, ZAEHNE_MIN, ZAEHNE_MAX, defaults, speichenFreigabe } =
   await import('../web/js/fields.js');
 
 import { radien, konturPunkte } from '../web/js/zahnprofil.js';
@@ -74,6 +74,16 @@ const VARIANTEN = [
   ['Armdicke unter Minimum',   { zaehne: 19, speichen_n: 5, speichen_dicke: 0.5 }],
   ['Armdicke ueber Breite',    { zaehne: 19, speichen_n: 5, speichen_dicke: 40 }],
   ['Ring zu schmal (leer)',    { zaehne: 14, speichen_n: 5 }],
+  ['ohne Nabe, 15 Zaehne',     { zaehne: 15, speichen_n: 5, nabe_d: 0, bohrung_d: 12 }],
+  ['ohne Nabe, 14 Zaehne',     { zaehne: 14, speichen_n: 5, nabe_d: 0, bohrung_d: 10 }],
+  ['breiter Fuss (Tropfen)',   { zaehne: 19, speichen_n: 10, speichen_b: 3, speichen_schwung: 20, speichen_r: 4, speichen_fuss_b: 4.5 }],
+  ['Fuss versetzt, gerade',    { zaehne: 18, speichen_n: 5, speichen_fuss_w: 25 }],
+  ['Fuss gegen den Schwung',   { zaehne: 19, speichen_n: 8, speichen_b: 3, speichen_schwung: -25, speichen_fuss_b: 5, speichen_fuss_w: -10 }],
+  ['flache Ecke am Kranz',     { zaehne: 17, speichen_n: 8, speichen_b: 2, speichen_schwung: 28, speichen_r: 1.5, speichen_fuss_w: 15, speichen_dicke: 5.5 }],
+  ['Kopf viel zu breit',       { zaehne: 17, speichen_n: 10, speichen_b: 9, speichen_schwung: 32, speichen_r: 1.5, speichen_fuss_b: 2, speichen_fuss_w: 14 }],
+  ['Arm unter Mindestbreite',  { zaehne: 17, speichen_n: 10, speichen_b: 1.5, speichen_schwung: 32 }],
+  ['Lagersitz drueckt Fuss',   { zaehne: 19, speichen_n: 6, speichen_b: 3, speichen_schwung: 20, nabe_d: 18, lager_d: 17 }],
+  ['Kantenradius am Zylinder', { zaehne: 18, speichen_n: 8, speichen_b: 3, speichen_schwung: 20, speichen_kante: 0.5 }],
   ['Speichenzahl 0 (aus)',     { zaehne: 18, speichen_n: 0 }],
   // Das Web-Formular laesst krumme Speichenzahlen zu (Schrittweite 1 begrenzt
   // nur die Pfeiltasten). Python schnitt frueher ab, JS rundete — die Vorschau
@@ -93,6 +103,8 @@ const ROLLEN_VARIANTEN = [
   ['ohne Speichen',            { speichen_n: 0 }],
   ['acht schmale Speichen',    { speichen_n: 8, speichen_b: 2.5 }],
   ['Arme geschwungen, zurueck', { speichen_n: 9, speichen_b: 2.0, speichen_schwung: 30, speichen_r: 3, speichen_dicke: 5 }],
+  ['Tropfen wie Vorbild',      { rolle_d: 45, speichen_n: 12, speichen_b: 2.5, speichen_schwung: 25, speichen_r: 4, speichen_fuss_b: 3.5, speichen_fuss_w: 10 }],
+  ['Fuss viel zu gross',       { rolle_d: 45, speichen_n: 12, speichen_b: 2, speichen_schwung: 45, speichen_r: 4, speichen_fuss_b: 9, speichen_fuss_w: 40 }],
   ['drei breite Speichen',     { speichen_n: 3, speichen_b: 7.0 }],
   ['kleine Rolle (Ø30)',       { rolle_d: 30 }],              // Ring zu schmal
   ['grosse Rolle (Ø52)',       { rolle_d: 52, speichen_n: 6 }],
@@ -114,7 +126,8 @@ function jsWerte(p) {
   const r = radien(p);
   const { ri, ra } = ringRadien(r.rKopf, p);
   const speichen = kontur(p.speichen_n, p.speichen_b, ri, ra,
-                          p.speichen_r, p.speichen_schwung);
+                          p.speichen_r, p.speichen_schwung,
+                          p.speichen_fuss_b, p.speichen_fuss_w);
   return {
     radien: [r.rBahn, r.rKopf, r.rFussMin, r.rFussBahn],
     kontur: konturPunkte(p),
@@ -130,7 +143,8 @@ function jsWerte(p) {
 function jsRollenWerte(p) {
   const r = rolleRadien(p);
   const { ri, ra } = rolleRing(p);
-  const speichen = kontur(p.speichen_n, p.speichen_b, ri, ra, p.speichen_r, p.speichen_schwung);
+  const speichen = kontur(p.speichen_n, p.speichen_b, ri, ra, p.speichen_r, p.speichen_schwung,
+                          p.speichen_fuss_b, p.speichen_fuss_w);
   return {
     radien: [r.rAussen, r.rKranzInnen, r.rNabe, r.rBohrung, r.rLager],
     ring: [ri, ra],
@@ -212,6 +226,10 @@ rollenFaelle.forEach((f, i) => {
   rollenOeffnungen += js.speichen.oeffnungen.length;
   vergleiche(`Rolle «${f.name}»`, js, py.rollen_faelle[i]);
 });
+
+// 5. Ab wann die Speichen-Felder erscheinen
+vergleiche('freigabe', faelle.map(f => speichenFreigabe('ritzel', f.p)), py.freigabe);
+vergleiche('freigabe_rolle', rollenFaelle.map(f => speichenFreigabe('rolle', f.p)), py.freigabe_rolle);
 
 if (abweichungen.length) {
   console.error('JS- und Python-Fassung driften auseinander:\n');

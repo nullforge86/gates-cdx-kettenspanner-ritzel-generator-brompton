@@ -18,7 +18,7 @@ Passiert beim Antippen nichts, fehlt die Freigabe. Du findest sie unter **Einste
 
 ## Was die App kann
 
-Die App enthält den kompletten Konfigurator und **funktioniert ohne Internet**. Werte ändern, die 3D-Vorschau drehen und das ZIP mit den STL-Dateien für Ritzel und Bügel bauen, das alles passiert auf dem Gerät. Fertige Dateien landen im Ordner „Downloads“.
+Die App enthält den kompletten Konfigurator und **funktioniert ohne Internet**. Werte ändern, die 3D-Vorschau drehen und das STL für das Ritzel bauen (auf Wunsch mit Bügel als ZIP), das alles passiert auf dem Gerät. Fertige Dateien landen im Ordner „Downloads“.
 
 STEP-Dateien gibt es in der App nicht. Mit ihnen arbeitet man ohnehin am Rechner in einem CAD-Programm. Die fertigen STEP-Dateien für die Standardgrößen liegen im Release „serie“.
 

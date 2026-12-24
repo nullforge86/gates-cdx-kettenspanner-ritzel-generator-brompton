@@ -76,7 +76,8 @@ JS_AUSLESEN = """(function(){
                  max: i.max !== '' ? parseFloat(i.max) : null});
     });
     const hints = [...fs.querySelectorAll('.hint')].map(h => h.textContent.trim()).filter(Boolean);
-    out.sections.push({id: fs.id, legend: ((fs.querySelector('legend') || {}).textContent || '').trim(), rows, hints});
+    const sperre = fs.querySelector('.sperrnote');
+    out.sections.push({id: fs.id, sperrbar: !!sperre, legend: ((fs.querySelector('legend') || {}).textContent || '').trim(), rows, hints});
   });
   for (const id of ['hint2', 'hint3']) { const e = document.getElementById(id); if (e && e.textContent.trim()) out.footer.push(e.textContent.trim()); }
   return JSON.stringify(out);
@@ -86,10 +87,15 @@ JS_ZUSTAND = """(function(){
   const g = id => document.getElementById(id);
   const vis = e => !!e && e.style.display !== 'none' && !e.hidden;
   const t = id => g(id) ? g(id).textContent.trim() : '';
+  const gesperrt = {};
+  document.querySelectorAll('#form fieldset.gesperrt').forEach(fs => {
+    const n = fs.querySelector('.sperrnote');
+    gesperrt[fs.id] = n ? n.textContent.trim() : '';
+  });
   const hint = id => ({v: vis(g(id)), t: t(id), always: !!g(id) && g(id).className.indexOf('hint') < 0});
   return JSON.stringify({
     ready: !!document.querySelector('#form fieldset:not([hidden]) .row input'),
-    stats: t('stats'), loader: t('loader'), stl: t('stlbtn'),
+    gesperrt, stats: t('stats'), loader: t('loader'), stl: t('stlbtn'),
     step: {v: vis(g('stepbtn')), t: t('stepbtn')}, stephint: hint('stephint'),
     build: {v: vis(g('stepbuildbtn')), t: t('stepbuildbtn'), dis: !!g('stepbuildbtn') && g('stepbuildbtn').disabled},
     buildhint: hint('stepbuildhint'), status: hint('stepbuildstatus'),
@@ -104,24 +110,29 @@ JS_ZUSTAND = """(function(){
 
 # Eingaben fürs lokale STEP so, wie params() in web/js/fields.js sie liest:
 # nur das sichtbare Bauteil, Zähne ganzzahlig und in den Grenzen. Felder, die
-# das Formular nicht zeigt, ergänzt build_headless.py aus params.json.
+# das Formular nicht zeigt, ergänzt build_headless.py aus params.json. Sind die
+# Speichen-Felder mangels Platz ausgeblendet, wird ohne Speichen gebaut.
 JS_PARAMS = """(function(){
   const p = {};
-  document.querySelectorAll('#form fieldset:not([hidden]) .row input[type=number]').forEach(i => {
+  document.querySelectorAll('#form fieldset:not([hidden]):not(.gesperrt) .row input[type=number]').forEach(i => {
     const v = parseFloat(i.value);
     if (Number.isFinite(v)) p[i.id] = v;
   });
+  if (document.querySelector('#form fieldset.gesperrt:not([hidden])')) p.speichen_n = 0;
   const z = document.getElementById('zaehne');
   if (z && !z.closest('fieldset').hidden && 'zaehne' in p) {
     let v = Math.round(p.zaehne);
     if (z.min !== '') v = Math.max(parseFloat(z.min), v);
     if (z.max !== '') v = Math.min(parseFloat(z.max), v);
     p.zaehne = v;
+    // Bügel nur mitbauen, wenn das Häkchen gesetzt ist
+    const b = document.getElementById('buegelchk');
+    p.buegel = !!b && b.checked;
   }
   return JSON.stringify(p);
 })()"""
 
-NEGATIV_ERLAUBT = {'speichen_schwung'}
+NEGATIV_ERLAUBT = {'speichen_schwung', 'speichen_fuss_w'}
 
 BUNDLES = ('index.html', 'js/shell.bundle.js', 'js/viewer.bundle.js')
 
@@ -213,6 +224,8 @@ class App(Gtk.Window):
         self.hinweise_an = False
         self.zeilen = {}              # id -> SpinButton
         self.hinweis_labels = []
+        self.sperren = {}             # fieldset-Id -> (Feld-Widgets, Hinweis-Label)
+        self.gesperrt = {}            # fieldset-Id -> Hinweistext (aus der Seite)
         self.fertig = False
         self.druck_html = None
         self.fehlgeschlagen = set()   # Downloads, die „failed“ gemeldet haben
@@ -298,7 +311,7 @@ class App(Gtk.Window):
         unten = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         for m in ('start', 'end', 'bottom'):
             getattr(unten, f'set_margin_{m}')(12)
-        self.buegel_chk = Gtk.CheckButton(label='Riemenschutz-Bügel anzeigen')
+        self.buegel_chk = Gtk.CheckButton(label='Mit Riemenschutz-Bügel')
         self.buegel_chk.connect('toggled', self.buegel_umschalten)
         self.stl_btn = Gtk.Button(label='ZIP herunterladen')
         self.stl_btn.get_style_context().add_class('suggested-action')
@@ -350,6 +363,7 @@ class App(Gtk.Window):
         for kind in self.form_box.get_children():
             self.form_box.remove(kind)
         self.zeilen.clear()
+        self.sperren.clear()
         self.hinweis_labels = []
         for sec in daten['sections']:
             rahmen = Gtk.Frame(label=sec['legend'])
@@ -357,6 +371,7 @@ class App(Gtk.Window):
             gitter = Gtk.Grid(row_spacing=6, column_spacing=10)
             for m in ('start', 'end', 'top', 'bottom'):
                 getattr(gitter, f'set_margin_{m}')(10)
+            feld_widgets = []
             zeile = 0                       # Gitterzeile: Zusätze brauchen eine eigene
             for r in sec['rows']:
                 lab = Gtk.Label(label=r['label'], xalign=0, wrap=True)
@@ -364,7 +379,7 @@ class App(Gtk.Window):
                 step = r['step']
                 stellen = len(f'{step:.6f}'.rstrip('0').split('.')[1]) if '.' in f'{step:.6f}'.rstrip('0') else 0
                 # Ohne Grenze aus der Seite: Maße und Anzahlen sind nie negativ,
-                # nur der Speichen-Schwung (Winkel) darf es sein.
+                # nur die Winkel von Schwung und Fuß-Schwung dürfen es sein.
                 lo = r['min'] if r['min'] is not None else (-1e6 if r['id'] in NEGATIV_ERLAUBT else 0)
                 hi = r['max'] if r['max'] is not None else 1e6
                 wert = r['value'] if isinstance(r['value'], (int, float)) and r['value'] == r['value'] else lo
@@ -376,13 +391,20 @@ class App(Gtk.Window):
                 gitter.attach(lab, 0, zeile, 1, 1)
                 gitter.attach(spin, 1, zeile, 1, 1)
                 self.zeilen[r['id']] = spin
+                feld_widgets += [lab, spin]
                 zeile += 1
                 if r.get('note'):           # Zusatz („0 = …“) als graue Zeile unter dem Feld
                     zusatz = self.neues_hinweislabel()
                     zusatz.set_text(r['note'])
                     zusatz.set_margin_bottom(2)
                     gitter.attach(zusatz, 0, zeile, 2, 1)
+                    feld_widgets.append(zusatz)
                     zeile += 1
+            if sec['sperrbar']:             # Speichen: ohne Platz steht hier nur der Hinweis
+                sperrnote = self.neues_hinweislabel()
+                gitter.attach(sperrnote, 0, zeile, 2, 1)
+                zeile += 1
+                self.sperren[sec['id']] = (feld_widgets, sperrnote)
             ende = zeile
             for h in sec['hints']:
                 l = self.neues_hinweislabel()
@@ -404,6 +426,17 @@ class App(Gtk.Window):
         self.form_box.show_all()
         for l in self.hinweis_labels:
             l.set_visible(self.hinweise_an)
+        self.sperren_anwenden()
+
+    def sperren_anwenden(self):
+        """Speichen-Felder zeigen oder durch den Hinweis ersetzen. Ob der Platz
+        reicht, entscheidet die Seite (zeigeSpeichenFelder in fields.js)."""
+        for sec_id, (widgets, note) in self.sperren.items():
+            zu = sec_id in self.gesperrt
+            note.set_text(self.gesperrt.get(sec_id, ''))
+            note.set_visible(zu)
+            for w in widgets:
+                w.set_visible(not zu)
 
     def wert_geaendert(self, spin, feld_id):
         wert = spin.get_value()
@@ -468,6 +501,8 @@ class App(Gtk.Window):
         if not text:
             return
         z = json.loads(text)
+        self.gesperrt = z['gesperrt']
+        self.sperren_anwenden()
         erstmals = z['ready'] and not self.fertig
         if erstmals:
             self.fertig = True

@@ -15,6 +15,10 @@
 import json
 import os
 
+import rolle_geometrie
+import speichen_geometrie
+import zahnprofil
+
 _HIER = os.path.dirname(os.path.abspath(__file__))
 PARAMS_DATEI = os.path.join(os.path.dirname(_HIER), "params.json")
 
@@ -80,6 +84,29 @@ def zaehne_grenzen(bauteil=STANDARD_BAUTEIL):
     if "zaehne_min" not in teil:
         return None
     return teil["zaehne_min"], teil["zaehne_max"]
+
+
+def speichen_abschnitt(bauteil):
+    """Der Abschnitt mit den Speichen-Feldern (der mit "sichtbar_ab"), oder
+    None: der Buegel hat keine Speichen."""
+    if bauteil not in _BAUTEILE:
+        return None
+    return next((a for a in _BAUTEILE[bauteil]["abschnitte"]
+                 if "sichtbar_ab" in a), None)
+
+
+def speichen_freigabe(bauteil, p):
+    """Reicht der Platz, um Speichen anzubieten? Gegenstück zu
+    speichenFreigabe() in web/js/fields.js. Gerechnet wird mit fester
+    Wandstärke, sonst könnte sich das Feld „Wandstärke“ selbst ausblenden."""
+    ab = speichen_abschnitt(bauteil)["sichtbar_ab"]
+    q = dict(p, speichen_wand=ab["wand_mm"]) if "wand_mm" in ab else p
+    if bauteil == "rolle":
+        ring = rolle_geometrie.ring_radien(q)
+    else:
+        ring = speichen_geometrie.ring_radien(
+            zahnprofil.radien(q)["r_kopf_max"], q, volle_wand=True)
+    return speichen_geometrie.freigabe(ring[0], ring[1], ab)
 
 
 # ── Bisherige Namen: sie meinen das Ritzel ─────────────────────────────────

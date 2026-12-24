@@ -10,13 +10,15 @@
 
 Zahnprofil, Schmutzmulden, Riemenführung, Nabe und Lagersitze ändern sich sofort, wenn du einen Wert anpasst. Die 3D-Ansicht lässt sich mit Maus oder Finger drehen und zoomen.
 
-Oben gibt es die Reiter **Ritzel**, **Spannrolle** und **Druck-Empfehlungen**, daneben den Sprachumschalter **DE / EN**. Die Erklärungen zu den Feldern sind anfangs eingeklappt. Der Knopf **ⓘ** rechts in der Reiterleiste blendet sie ein und aus, und der Browser merkt sich die Einstellung für den nächsten Besuch.
+Oben gibt es die Reiter **Ritzel**, **Spannrolle** und **Druck-Empfehlungen**, daneben den Sprachumschalter **DE / EN**. Beim Wechseln bleiben deine Werte stehen, bis du die Seite neu lädst. Die Erklärungen zu den Feldern sind anfangs eingeklappt. Der Knopf **ⓘ** rechts in der Reiterleiste blendet sie ein und aus, und der Browser merkt sich die Einstellung für den nächsten Besuch.
 
 ## Herunterladen
 
 Das **STL** kommt immer direkt aus dem Browser, egal welche Werte du eingetragen hast. Es ist ein geschlossenes Netz, das Slicer wie Orca, Prusa oder Cura ohne Reparatur einlesen. Die Verrundungen sind dabei angenähert.
 
-Ein **STEP** mit exakten CAD-Verrundungen gibt es in der Web-Version nur für die Standardwerte. Für 12 bis 19 Zähne liegen fertige Dateien im Release „serie“, der Knopf lädt Ritzel und Bügel zusammen als ZIP. Für die Spannrolle gibt es kein fertiges STEP.
+Heruntergeladen wird nur das Ritzel. Setzt du das Häkchen **Mit Riemenschutz-Bügel**, erscheint der Bügel in der Vorschau, und du bekommst Ritzel und Bügel zusammen als ZIP. Das gilt für STL und STEP.
+
+Ein **STEP** mit exakten CAD-Verrundungen gibt es in der Web-Version nur für die Standardwerte. Für 12 bis 19 Zähne liegen fertige Dateien im Release „serie“. Für die Spannrolle gibt es kein fertiges STEP.
 
 Weichen deine Werte vom Standard ab, bietet die Seite nur das STL an. Der Cloud-Dienst, der dafür früher STEP-Dateien gebaut hat, ist zurzeit abgeschaltet. Eigene Werte als STEP bekommst du über die [Linux-App](linux-app.md) oder [FreeCAD](freecad.md).
 

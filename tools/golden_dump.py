@@ -33,7 +33,8 @@ def werte(p):
     r = zp.radien(p)
     r_innen, r_aussen = sp.ring_radien(r['r_kopf_max'], p)
     speichen = sp.kontur(p['speichen_n'], p['speichen_b'], r_innen, r_aussen,
-                         p['speichen_r'], p['speichen_schwung'])
+                         p['speichen_r'], p['speichen_schwung'],
+                         p['speichen_fuss_b'], p['speichen_fuss_w'])
     return {
         'radien': [r['r_bahn'], r['r_kopf_max'], r['r_fuss_min'], r['r_fuss_bahn']],
         'kontur': _listen(zp.kontur_punkte(p)),
@@ -55,7 +56,8 @@ def rollen_werte(p):
     r = ro.radien(p)
     r_innen, r_aussen = ro.ring_radien(p)
     speichen = sp.kontur(p['speichen_n'], p['speichen_b'], r_innen, r_aussen,
-                         p['speichen_r'], p['speichen_schwung'])
+                         p['speichen_r'], p['speichen_schwung'],
+                         p['speichen_fuss_b'], p['speichen_fuss_w'])
     return {
         'radien': [r['r_aussen'], r['r_kranz_innen'], r['r_nabe'],
                    r['r_bohrung'], r['r_lager']],
@@ -83,6 +85,8 @@ def main():
                            in zparams.default_fields('rolle')},
         'faelle': [werte(p) for p in eingabe['ritzel']],
         'rollen_faelle': [rollen_werte(p) for p in eingabe['rolle']],
+        'freigabe': [zparams.speichen_freigabe('ritzel', p) for p in eingabe['ritzel']],
+        'freigabe_rolle': [zparams.speichen_freigabe('rolle', p) for p in eingabe['rolle']],
     }, sys.stdout)
 
 

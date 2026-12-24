@@ -66,7 +66,8 @@ def _speichen_schnitt(params):
     r_innen, r_aussen = rolle_geometrie.ring_radien(params)
     ergebnis = speichen_geometrie.kontur(
         n, params['speichen_b'], r_innen, r_aussen,
-        params.get('speichen_r', 0.0), params.get('speichen_schwung', 0.0))
+        params.get('speichen_r', 0.0), params.get('speichen_schwung', 0.0),
+        params.get('speichen_fuss_b', 0.0), params.get('speichen_fuss_w', 0.0))
     oeffnungen = ergebnis['oeffnungen']
     if not oeffnungen:
         print("Rolle: freier Ring nur %.1f mm (noetig %.0f mm) — Steg bleibt voll."
@@ -256,7 +257,8 @@ def _pd_speichen(body, params):
     r_innen, r_aussen = rolle_geometrie.ring_radien(params)
     ergebnis = speichen_geometrie.kontur(
         n, params['speichen_b'], r_innen, r_aussen,
-        params.get('speichen_r', 0.0), params.get('speichen_schwung', 0.0))
+        params.get('speichen_r', 0.0), params.get('speichen_schwung', 0.0),
+        params.get('speichen_fuss_b', 0.0), params.get('speichen_fuss_w', 0.0))
     oeffnungen = ergebnis['oeffnungen']
     if not oeffnungen:
         print("Rolle: freier Ring nur %.1f mm (noetig %.0f mm) — Steg bleibt voll."

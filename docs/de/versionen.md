@@ -13,7 +13,7 @@ Alle vier Versionen erzeugen dasselbe Ritzel. Sie unterscheiden sich darin, **wo
 | Offline | teilweise, nach dem ersten Besuch | ja | ja | ja |
 | 3D-Vorschau | ja | ja | ja | im FreeCAD-Fenster |
 | Verrundungen | angenähert | angenähert | angenähert | **exakt (CAD)** |
-| STL-Export | ja (ZIP mit Bügel) | ja | ja | ja (über „Fertigteil“) |
+| STL-Export | ja (Bügel auf Wunsch) | ja | ja | ja (über „Fertigteil“) |
 | STEP-Export | nur Standardwerte: fertige Dateien für 12 bis 19 Zähne | ja, **lokal mit FreeCAD**, beliebige Werte, ohne Internet | nein | ja (über „Fertigteil“) |
 | Riemenführung Ø `0` | automatisch | automatisch | automatisch | automatisch |
 | Riemenführung Breite `0` | kein Ring | kein Ring | kein Ring | kein Ring |

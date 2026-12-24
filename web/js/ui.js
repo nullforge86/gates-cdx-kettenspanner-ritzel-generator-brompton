@@ -1,8 +1,8 @@
 import { STLExporter } from 'three/addons/exporters/STLExporter.js';
 import * as THREE from 'three';
 import { t } from './i18n.js';
-import { params } from './fields.js';
-import { buildMeshes, rolleMeshes } from './geometry.js';
+import { params, mitBuegel } from './fields.js';
+import { buildMeshes, rolleMeshes, speichenBegrenzt } from './geometry.js';
 import { maengel } from './rolle.js';
 import { scene, camera, controls, boden, mat } from './scene.js';
 import { buegelGeometrie, buegelMaterial } from './buegel.js';
@@ -18,7 +18,7 @@ const buegelGruppe = new THREE.Group();
 scene.add(buegelGruppe);
 
 export function aktualisiereBuegel(p) {
-  const zeigen = !!p && !!document.getElementById('buegelchk')?.checked;
+  const zeigen = !!p && mitBuegel();
   buegelGruppe.visible = zeigen;
   while (buegelGruppe.children.length) {
     const c = buegelGruppe.children[0];
@@ -61,6 +61,15 @@ export function rebuild() {
     : `${t('head_circle')}: <b>${(rKopf * 2).toFixed(2)} mm</b> · ` +
       `${t('total_height')}: <b>${Math.max(p.breite, p.nabe_l).toFixed(1)} mm</b> · ` +
       `${t('teeth_label')}: <b>${p.zaehne}</b>`;
+  // Ohne diesen Hinweis dreht man an einem Feld, und nichts passiert mehr.
+  const grenzen = speichenBegrenzt(p, rKopf, rolle).map(([key, ist]) => {
+    const winkel = key === 'speichen_schwung' || key === 'speichen_fuss_w';
+    const name = t({ speichen_b: 'spokes_w', speichen_fuss_b: 'spokes_foot_w',
+                     speichen_schwung: 'spokes_sweep', speichen_fuss_w: 'spokes_foot_sweep' }[key]);
+    return `${name.replace(' (°)', '')} <b>${ist.toFixed(1)}${winkel ? '°' : ' mm'}</b>`;
+  });
+  if (grenzen.length)
+    document.getElementById('stats').innerHTML += ` · ${t('spokes_limited')}: ${grenzen.join(', ')}`;
   // Der Bügel gehört zum Ritzel — bei der Rolle bleibt er weg.
   aktualisiereBuegel(rolle ? null : p);
 }
@@ -84,8 +93,8 @@ function buegelMesh() {
   return { mesh: new THREE.Mesh(geo, buegelMaterial), geo };
 }
 
-// Download: Ritzel UND Schutzbügel gebündelt in EINER ZIP-Datei —
-// für Standard- wie angepasste Werte gleich (client-seitig erzeugt).
+// Download: das Ritzel als STL. Nur mit gesetztem Bügel-Häkchen kommt der
+// Schutzbügel dazu, dann beide gebündelt in EINER ZIP-Datei.
 export function exportStl() {
   if (!group) return;
   // Die Rolle steht für sich — kein Bügel, keine Zähnezahl im Namen.
@@ -96,6 +105,10 @@ export function exportStl() {
     return;
   }
   const z = params().zaehne;
+  if (!mitBuegel()) {
+    downloadBlob(new Blob([stlBytes(group)], { type: 'model/stl' }), `ritzel_z${z}.stl`);
+    return;
+  }
   const { mesh, geo } = buegelMesh();
   const zip = makeZip([
     { name: `ritzel_z${z}.stl`, data: stlBytes(group) },

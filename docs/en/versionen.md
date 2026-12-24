@@ -13,7 +13,7 @@ All four versions produce the same sprocket. They differ in **where they run** a
 | Offline | partly, after the first visit | yes | yes | yes |
 | 3D preview | yes | yes | yes | in the FreeCAD window |
 | Fillets | approximated | approximated | approximated | **exact (CAD)** |
-| STL export | yes (ZIP with guard) | yes | yes | yes (via "Fertigteil") |
+| STL export | yes (guard optional) | yes | yes | yes (via "Fertigteil") |
 | STEP export | standard values only: ready-made files for 12 to 19 teeth | yes, **built locally with FreeCAD**, any values, no internet | no | yes (via "Fertigteil") |
 | Belt guide Ø `0` | automatic | automatic | automatic | automatic |
 | Belt guide width `0` | no ring | no ring | no ring | no ring |
