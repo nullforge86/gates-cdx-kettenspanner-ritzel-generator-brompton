@@ -68,16 +68,35 @@ jobs:
 
       # Ubuntu 24.04 hat kein freecad-Paket mehr -> offizielles AppImage
       # in FreeCAD 1.1.1 verwenden (gleiche Version wie lokal entwickelt).
-      - name: FreeCAD 1.1.1 (AppImage) + virtueller Bildschirm installieren
+      # Entpackt zwischengespeichert, damit nicht jeder Bau 800 MB laden muss.
+      # GitHub loescht den Zwischenspeicher nach 7 Tagen ohne Nutzung, dann
+      # laedt der naechste Bau FreeCAD einmal neu.
+      - name: FreeCAD aus dem Zwischenspeicher holen
+        id: freecad
+        uses: actions/cache@v4
+        with:
+          path: squashfs-root
+          key: freecad-1.1.1-x86_64-py311
+
+      - name: FreeCAD 1.1.1 (AppImage) herunterladen
+        if: steps.freecad.outputs.cache-hit != 'true'
         run: |
-          sudo apt-get update
-          sudo apt-get install -y xvfb mesa-utils libgl1-mesa-dri
           wget -q -O FreeCAD.AppImage \
             "https://github.com/FreeCAD/FreeCAD/releases/download/1.1.1/FreeCAD_1.1.1-Linux-x86_64-py311.AppImage"
           chmod +x FreeCAD.AppImage
           # Extrahieren statt mounten: braucht kein FUSE im Runner
           ./FreeCAD.AppImage --appimage-extract > /dev/null
-          echo "$PWD/squashfs-root/usr/bin" >> "$GITHUB_PATH"
+          rm FreeCAD.AppImage
+
+      - name: FreeCAD bereitstellen
+        run: echo "$PWD/squashfs-root/usr/bin" >> "$GITHUB_PATH"
+
+      # Nur fuer die Render-Vorschau noetig, die Zeichnung kommt ohne aus.
+      - name: Virtuellen Bildschirm installieren
+        if: inputs.art != 'zeichnung'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb mesa-utils libgl1-mesa-dri
 
       - name: Technische Zeichnung erstellen
         if: inputs.art == 'zeichnung'
