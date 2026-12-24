@@ -37,3 +37,6 @@ freecad/output/
 
 # Linux-Paket (wird mit linux/bauen-deb.sh erzeugt)
 linux/dist/
+
+# Zwischenspeicher von wrangler (worker/ veröffentlichen)
+.wrangler/

@@ -15,12 +15,7 @@ on:
       - "params.json"
       - "package.json"
       - ".github/workflows/pages.yml"
-  workflow_dispatch:
-  # Neue Zeichnungen aus dem Release-Bau auf die Seite bringen.
-  workflow_run:
-    workflows: ["Serie bauen & Release (Ritzel + Bügel, STL + STEP)"]
-    types: [completed]
-    branches: [main]
+  workflow_dispatch:            # auch aus release-serie.yml, für neue Zeichnungen
 
 permissions:
   contents: read
@@ -33,7 +28,6 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

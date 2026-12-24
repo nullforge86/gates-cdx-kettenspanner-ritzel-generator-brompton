@@ -26,6 +26,7 @@ on:
 
 permissions:
   contents: write               # nötig, um das Release zu aktualisieren
+  actions: write                # nötig, um pages.yml zu starten
 
 jobs:
   serie:
@@ -92,7 +93,7 @@ jobs:
           fail_on_unmatched_files: true
 
       # Nach dem Release, damit ein Fehler beim Zeichnen STEP und STL nicht
-      # aufhält. pages.yml holt sich die ZIP danach auf die Web-Seite.
+      # aufhält.
       - name: Technische Zeichnungen (Standardwerte, deutsch und englisch)
         run: python3 tools/zeichnungen_serie.py zeichnungen
 
@@ -102,3 +103,9 @@ jobs:
         run: |
           zip -qr zeichnungen.zip zeichnungen
           gh release upload serie zeichnungen.zip --clobber
+
+      # Die Seite holt sich die neue ZIP nur beim Veröffentlichen.
+      - name: Web-Seite neu veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main
