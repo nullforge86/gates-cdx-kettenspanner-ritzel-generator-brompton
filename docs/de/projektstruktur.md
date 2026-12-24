@@ -12,7 +12,9 @@ Eine Codebasis, vier Versionen. Damit nichts durcheinandergerät, hat jede Versi
 | `web/` | **Web-Version** und zugleich der Rechenkern für Android-App und Linux-App. |
 | `web/js/geometry.js` | Geometrie der Live-Vorschau (Ritzel, Spannrolle). |
 | `web/js/csg.js` | Boolesche Operationen mit `manifold-3d` (WebAssembly). Liefert geschlossene Körper. |
-| `web/js/step.js` | STEP-Download: fertige Dateien aus dem Release, eigene Werte über den Vermittler in `worker/` (Adresse in `web/js/config.js`). |
+| `web/js/step.js` | STEP-Download: fertige Dateien aus dem Release, eigene Werte über `cloud.js`. |
+| `web/js/zeichnung.js` | Reiter Technische Zeichnung: fertige Serie und eigene Werte. |
+| `web/js/cloud.js` | Startet einen Bau mit eigenen Werten über den Vermittler in `worker/` (Adresse in `web/js/config.js`). |
 | `web/js/print-data.js` | Inhalt des Reiters Druck-Empfehlungen und der Seite [3D-Druck](3d-druck.md). |
 | `web/js/zahnprofil.js`, `speichen.js` | Gemeinsame Kontur-Mathematik. `npm test` hält sie gleich mit der Python-Seite. |
 | `android/` | **Android-App** (Kotlin-WebView, kopiert `web/` ins App-Paket). |

@@ -26,6 +26,12 @@ on:
           On-Demand-STEP-Builds gesetzt, damit der Lauf wiederfindbar ist.
         required: false
         default: ""
+      art:
+        description: >
+          Was entstehen soll: "step" (STEP und STL) oder "zeichnung"
+          (Technische Zeichnung als PDF, DXF und SVG).
+        required: false
+        default: "step"
   # Selbsttest: bei Aenderungen an der Baulogik einmal mit
   # Standardwerten durchlaufen
   push:
@@ -73,18 +79,33 @@ jobs:
           ./FreeCAD.AppImage --appimage-extract > /dev/null
           echo "$PWD/squashfs-root/usr/bin" >> "$GITHUB_PATH"
 
+      - name: Technische Zeichnung erstellen
+        if: inputs.art == 'zeichnung'
+        run: python3 tools/zeichnungen_serie.py zeichnung eigen
+
+      - name: Zeichnung fuer die Web-Seite bereitstellen
+        if: inputs.art == 'zeichnung'
+        uses: actions/upload-artifact@v4
+        with:
+          name: zeichnung-download
+          path: zeichnung/
+          if-no-files-found: error
+
       - name: STEP + STL bauen
+        if: inputs.art != 'zeichnung'
         run: |
           freecadcmd freecad/build_headless.py
 
       # Render braucht das GUI-Binary (freecadcmd hat kein Coin3D/OpenGL);
       # schlaegt er fehl, gibt es trotzdem STEP+STL als Artifact.
       - name: Render-Vorschau erzeugen (echter FreeCAD-Viewport-Look)
+        if: inputs.art != 'zeichnung'
         continue-on-error: true
         run: |
           xvfb-run -a freecad freecad/render_gui_preview.py
 
       - name: Ergebnis als Artifact bereitstellen
+        if: inputs.art != 'zeichnung'
         uses: actions/upload-artifact@v4
         with:
           name: ritzel-export
@@ -98,6 +119,7 @@ jobs:
       # sonst braeche der Lauf bei der Rolle an dieser Stelle ab, obwohl die
       # fertige Datei danebenliegt.
       - name: STEP fuer Web-Download bereitstellen
+        if: inputs.art != 'zeichnung'
         uses: actions/upload-artifact@v4
         with:
           name: step-download

@@ -200,14 +200,14 @@ a.btn.primary, #stlbtn {
   width: auto; display: inline-block; margin: 0; padding: 6px 12px; font-size: 14px;
   background: var(--base); color: var(--text); border: 1px solid var(--border); border-radius: 3px;
 }
-#zleiste a.btn[hidden] { display: none; }
+#zleiste a.btn[hidden], #zleiste button[hidden] { display: none; }
 #zleiste .gruppe { display: inline-flex; }
 #zleiste .gruppe button { border-radius: 0; margin-left: -1px; min-width: 36px; }
 #zleiste .gruppe button:first-child { border-radius: 3px 0 0 3px; margin-left: 0; }
 #zleiste .gruppe button:last-child { border-radius: 0 3px 3px 0; }
 #zleiste button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
 #zdxf { margin-left: auto !important; }
-#zleiste #zpdf { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+#zleiste #zpdf, #zleiste #zbauen { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
 #zstatus { padding: 0 12px 8px; font-size: 13px; color: var(--muted); white-space: pre-line; }
 /* Scrollbalken immer sichtbar: ein vergrößertes Blatt soll erkennbar
    weitergehen. Das Blatt ist Papier und bleibt auch im Dunkeln weiß. */

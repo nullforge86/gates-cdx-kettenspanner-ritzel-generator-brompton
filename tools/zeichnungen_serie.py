@@ -11,6 +11,7 @@ Deutsch und Englisch. Ergebnis im Zielordner:
 
 Aufruf:   python3 tools/zeichnungen_serie.py ZIEL [teil ...]
           teil = rolle oder Zaehnezahl; ohne Angabe die ganze Serie
+          teil = eigen: Werte aus PARAMS_JSON (build-ritzel.yml, Dateien eigen_de.pdf ...)
 Umgebung: FREECADCMD (Standard: freecadcmd), JOBS (Standard: 2)
 """
 
@@ -30,11 +31,16 @@ SERIE = ['rolle'] + [str(z) for z in range(12, 20)]
 
 def zeichne(teil, ziel):
     """Zeichnet ein Teil in beiden Sprachen; der Koerper wird nur einmal gebaut."""
+    if teil == 'eigen':
+        werte = json.loads(os.environ.get('PARAMS_JSON') or '{}')
+    else:
+        werte = {'bauteil': 'rolle'} if teil == 'rolle' else {'zaehne': int(teil)}
+    basis = teil if teil in ('eigen', 'rolle') else 'ritzel_z' + teil
     eintraege, koerper = {}, None
     with tempfile.TemporaryDirectory(dir=ziel) as tmp:
         for sprache in ('de', 'en'):
             aus = os.path.join(tmp, sprache)
-            params = {'sprache': sprache, **({'bauteil': 'rolle'} if teil == 'rolle' else {'zaehne': int(teil)})}
+            params = {**werte, 'sprache': sprache}
             env = {**os.environ, 'PARAMS_JSON': json.dumps(params), 'OUTPUT_DIR': aus,
                    'REPO_DIR': os.path.join(WURZEL, 'freecad')}
             if koerper:
@@ -49,19 +55,20 @@ def zeichne(teil, ziel):
                     bericht = json.load(f)
             except (OSError, ValueError):
                 raise RuntimeError('%s (%s): keine Zeichnung\n%s' % (teil, sprache, (lauf.stdout + lauf.stderr)[-3000:]))
-            if bericht['verstoesse']:
+            # Bei freien Werten gibt es die Zeichnung trotzdem, die Seite weist darauf hin.
+            if bericht['verstoesse'] and teil != 'eigen':
                 raise RuntimeError('%s (%s): %s' % (teil, sprache, '; '.join(bericht['verstoesse'])))
             if 'Ohne Uebersetzung' in lauf.stdout:
                 raise RuntimeError('%s: %s' % (teil, lauf.stdout[lauf.stdout.index('Ohne Uebersetzung'):][:500]))
             koerper = os.path.join(aus, 'koerper.brep')
-            name = '%s_%s' % ('rolle' if teil == 'rolle' else 'ritzel_z' + teil, sprache)
+            name = '%s_%s' % (basis, sprache)
             blaetter = sorted(f for f in os.listdir(aus) if f.startswith('blatt_'))
             for i, blatt in enumerate(blaetter, 1):
                 shutil.copyfile(os.path.join(aus, blatt), os.path.join(ziel, '%s_%d.svg' % (name, i)))
             for endung in ('pdf', 'dxf'):
                 shutil.copyfile(os.path.join(aus, 'zeichnung.' + endung), os.path.join(ziel, '%s.%s' % (name, endung)))
             eintraege[name] = {'blaetter': len(blaetter), 'titel': bericht['titel'], 'hinweise': bericht['hinweise'],
-                               'masse': len(bericht['masse'])}
+                               'masse': len(bericht['masse']), 'verstoesse': bericht['verstoesse']}
     print('fertig:', teil, flush=True)
     return eintraege
 

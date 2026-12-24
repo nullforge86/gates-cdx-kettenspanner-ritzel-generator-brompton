@@ -52,9 +52,9 @@ Nach Commit und Push veröffentlicht GitHub Pages die Seite neu. Bei abweichende
 
 ## Was zur Laufzeit passiert
 
-1. Der Browser schickt `POST /build` mit `{ params }`. Der Worker prüft die Werte, startet den Bau und gibt eine `id` zurück.
+1. Der Browser schickt `POST /build` mit `{ params, art }` (`art`: `step` oder `zeichnung`). Der Worker prüft die Werte, startet den Bau und gibt eine `id` zurück.
 2. Der Browser fragt `GET /status?id=…` ab, bis der Bau fertig ist.
-3. Der Browser lädt `GET /result?id=…&name=….zip`. Der Worker holt das Artefakt `step-download` und gibt es als ZIP weiter.
+3. Der Browser lädt `GET /result?id=…&name=….zip`. Der Worker holt das Artefakt `step-download` oder `zeichnung-download` und gibt es als ZIP weiter.
 
 Ein Bau dauert typischerweise zwei bis fünf Minuten.
 

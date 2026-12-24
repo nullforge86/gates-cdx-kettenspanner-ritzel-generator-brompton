@@ -15,6 +15,7 @@
 import { t } from './i18n.js';
 import { params, mitBuegel, defaults } from './fields.js';
 import { STEP_API } from './config.js';
+import { cloudBau } from './cloud.js';
 
 // STEP-Serie: Zähne 12–19 bei Standardwerten. Muss zur release-serie.yml passen.
 export const SERIE_MIN = 12, SERIE_MAX = 19;
@@ -116,8 +117,6 @@ export function exportStep() {
 }
 
 // ── On-Demand-STEP für eigene Werte ─────────────────────────────────
-const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-
 function setStatus(msg) {
   const status = el('stepbuildstatus');
   if (status) { status.style.display = ''; status.textContent = msg; }
@@ -136,37 +135,11 @@ async function buildCustomStep() {
   if (bbtn) bbtn.disabled = true;
   setStatus(t('step_queued'));
   try {
-    // 1) Build auslösen
-    const res = await fetch(`${STEP_API}/build`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ params: p }),
-    });
-    if (!res.ok) throw new Error(`build ${res.status}`);
-    const { id } = await res.json();
-    if (!id) throw new Error('keine ID');
-
-    // 2) Auf Fertigstellung warten (max. ~10 Min)
-    setStatus(t('step_building'));
-    const bisEnde = Date.now() + 10 * 60 * 1000;
-    let fertig = false;
-    while (Date.now() < bisEnde) {
-      await sleep(6000);
-      const s = await fetch(`${STEP_API}/status?id=${encodeURIComponent(id)}`);
-      if (!s.ok) continue;
-      const info = await s.json();
-      if (info.done) {
-        if (info.conclusion !== 'success') throw new Error(`build ${info.conclusion}`);
-        fertig = true;
-        break;
-      }
-    }
-    if (!fertig) throw new Error('timeout');
-
-    // 3) Download anstoßen (der Worker liefert die ZIP mit Content-Disposition)
+    const adresse = await cloudBau(p, 'step', name, () => setStatus(t('step_building')));
+    // Download anstoßen (der Worker liefert die ZIP mit Content-Disposition)
     setStatus(t('step_done'));
     const a = document.createElement('a');
-    a.href = `${STEP_API}/result?id=${encodeURIComponent(id)}&name=${name}`;
+    a.href = adresse;
     a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
   } catch (e) {

@@ -12,7 +12,9 @@ One code base, four versions. To keep them apart, each version has its own folde
 | `web/` | **Web version**, and at the same time the calculation core for the Android app and the Linux app. |
 | `web/js/geometry.js` | Geometry for the live preview (sprocket, idler roller). |
 | `web/js/csg.js` | Boolean operations with `manifold-3d` (WebAssembly). Produces closed solids. |
-| `web/js/step.js` | STEP download: ready-made files from the release, custom values through the relay in `worker/` (address in `web/js/config.js`). |
+| `web/js/step.js` | STEP download: ready-made files from the release, custom values through `cloud.js`. |
+| `web/js/zeichnung.js` | Technical drawing tab: ready-made series and custom values. |
+| `web/js/cloud.js` | Starts a build with custom values through the relay in `worker/` (address in `web/js/config.js`). |
 | `web/js/print-data.js` | Content of the Print guide tab and of the [3D printing](3d-druck.md) page. |
 | `web/js/zahnprofil.js`, `speichen.js` | Shared contour maths. `npm test` keeps it in line with the Python side. |
 | `android/` | **Android app** (Kotlin WebView that copies `web/` into the app package). |

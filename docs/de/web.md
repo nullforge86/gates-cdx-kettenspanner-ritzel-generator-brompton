@@ -24,9 +24,9 @@ Weichen deine Werte vom Standard ab, erscheint der Knopf **STEP für diese Werte
 
 ## Technische Zeichnung
 
-Der Reiter **Technische Zeichnung** zeigt das bemaßte Teil auf zwei oder drei Blättern, zum Speichern als PDF oder DXF. Es gibt sie für Ritzel mit 12 bis 19 Zähnen und für die Spannrolle, jeweils mit Standardwerten. Das Mausrad vergrößert, mit gedrückter Maustaste verschiebst du das Blatt, ein Doppelklick zeigt es wieder ganz. Steht die Seite auf Englisch, ist auch die Zeichnung englisch.
+Der Reiter **Technische Zeichnung** zeigt das bemaßte Teil auf zwei oder drei Blättern, zum Speichern als PDF oder DXF. Für Ritzel mit 12 bis 19 Zähnen und für die Spannrolle ist sie mit Standardwerten sofort da. Das Mausrad vergrößert, mit gedrückter Maustaste verschiebst du das Blatt, ein Doppelklick zeigt es wieder ganz. Steht die Seite auf Englisch, ist auch die Zeichnung englisch.
 
-GitHub zeichnet die Blätter mit FreeCAD, sobald sich am Bauteil etwas ändert. Zeichnungen mit eigenen Werten erstellt die [Linux-App](linux-app.md#technische-zeichnung).
+Weichen deine Werte vom Standard ab, klickst du auf **Zeichnung erstellen**. GitHub zeichnet sie dann mit FreeCAD, das dauert ein paar Minuten. Lass die Seite so lange offen. Die Zeichnung bleibt da, bis du die Seite neu lädst, speichere sie also vorher. Ohne Wartezeit im Netz geht es mit der [Linux-App](linux-app.md#technische-zeichnung).
 
 ## Als App installieren
 

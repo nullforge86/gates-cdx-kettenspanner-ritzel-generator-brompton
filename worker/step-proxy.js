@@ -13,7 +13,8 @@
 //                   "https://nullforge86.github.io"
 //
 // Endpunkte:
-//   POST /build         { params: {...} }         -> { id }
+//   POST /build         { params: {...}, art }    -> { id }
+//                       art: 'zeichnung' = Technische Zeichnung, sonst STEP
 //   GET  /status?id=ID                            -> { done, status, conclusion }
 //   GET  /result?id=ID&name=DATEI.zip             -> STEP-ZIP (Download)
 
@@ -151,7 +152,10 @@ export default {
             headers: ghHeaders(env),
             body: JSON.stringify({
               ref: REF,
-              inputs: { params_json: JSON.stringify(params), client_id: id },
+              inputs: {
+                params_json: JSON.stringify(params), client_id: id,
+                ...(body.art === 'zeichnung' ? { art: 'zeichnung' } : {}),
+              },
             }),
           });
         if (!disp.ok)
@@ -189,9 +193,10 @@ export default {
           `${GH}/repos/${repo}/actions/runs/${lauf.id}/artifacts`,
           { headers: ghHeaders(env) });
         const aData = await aRes.json();
-        const art = (aData.artifacts || []).find(a => a.name === 'step-download');
+        const art = (aData.artifacts || []).find(
+          a => a.name === 'step-download' || a.name === 'zeichnung-download');
         if (!art)
-          return new Response(JSON.stringify({ error: 'kein STEP-Artifact' }),
+          return new Response(JSON.stringify({ error: 'kein Artifact' }),
             { status: 404, headers: jsonHeaders(origin) });
 
         // GitHub antwortet mit einer Weiterleitung auf einen Speicherserver.
