@@ -68,32 +68,20 @@ jobs:
 
       # Ubuntu 24.04 hat kein freecad-Paket mehr -> offizielles AppImage
       # in FreeCAD 1.1.1 verwenden (gleiche Version wie lokal entwickelt).
-      # Entpackt zwischengespeichert, damit nicht jeder Bau 800 MB laden muss.
-      # GitHub loescht den Zwischenspeicher nach 7 Tagen ohne Nutzung, dann
-      # laedt der naechste Bau FreeCAD einmal neu.
-      - name: FreeCAD aus dem Zwischenspeicher holen
-        id: freecad
-        uses: actions/cache@v4
-        with:
-          path: squashfs-root
-          key: freecad-1.1.1-x86_64-py311
-
+      # Kein actions/cache: Das Zurueckholen dauert laenger als dieser Download.
       - name: FreeCAD 1.1.1 (AppImage) herunterladen
-        if: steps.freecad.outputs.cache-hit != 'true'
         run: |
           wget -q -O FreeCAD.AppImage \
             "https://github.com/FreeCAD/FreeCAD/releases/download/1.1.1/FreeCAD_1.1.1-Linux-x86_64-py311.AppImage"
           chmod +x FreeCAD.AppImage
           # Extrahieren statt mounten: braucht kein FUSE im Runner
           ./FreeCAD.AppImage --appimage-extract > /dev/null
-          rm FreeCAD.AppImage
+          echo "$PWD/squashfs-root/usr/bin" >> "$GITHUB_PATH"
 
-      - name: FreeCAD bereitstellen
-        run: echo "$PWD/squashfs-root/usr/bin" >> "$GITHUB_PATH"
-
-      # Nur fuer die Render-Vorschau noetig, die Zeichnung kommt ohne aus.
+      # Nur fuer die Render-Vorschau noetig. Auftraege von der Web-Seite (mit
+      # client_id) brauchen das Bild nicht und sind ohne schneller fertig.
       - name: Virtuellen Bildschirm installieren
-        if: inputs.art != 'zeichnung'
+        if: inputs.art != 'zeichnung' && !inputs.client_id
         run: |
           sudo apt-get update
           sudo apt-get install -y xvfb mesa-utils libgl1-mesa-dri
@@ -118,7 +106,7 @@ jobs:
       # Render braucht das GUI-Binary (freecadcmd hat kein Coin3D/OpenGL);
       # schlaegt er fehl, gibt es trotzdem STEP+STL als Artifact.
       - name: Render-Vorschau erzeugen (echter FreeCAD-Viewport-Look)
-        if: inputs.art != 'zeichnung'
+        if: inputs.art != 'zeichnung' && !inputs.client_id
         continue-on-error: true
         run: |
           xvfb-run -a freecad freecad/render_gui_preview.py
