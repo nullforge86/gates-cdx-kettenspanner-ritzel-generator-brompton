@@ -1,4 +1,6 @@
-# Gates CDX Riemenspanner-Ritzel-Generator (Brompton)
+# BromForge
+
+### Gates CDX Riemenspanner-Ritzel-Generator (Brompton)
 
 **Erzeugt Umlenkrollen und Führungsritzel für den Riemenspanner des Brompton. Läuft als Webseite, Android-App, Linux-Programm und FreeCAD-Bedienfeld.**
 

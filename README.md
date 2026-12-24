@@ -1,4 +1,6 @@
-# Gates CDX Belt Tensioner Sprocket Generator (Brompton)
+# BromForge
+
+### Gates CDX Belt Tensioner Sprocket Generator (Brompton)
 
 **Generates idler pulleys and guide sprockets for the Brompton belt tensioner. Runs as a web page, Android app, Linux program and FreeCAD panel.**
 
